@@ -23,3 +23,20 @@ def processed_dir() -> Path:
 
 def manifest_path() -> Path:
     return raw_dir() / "manifest.json"
+
+
+def index_dir() -> Path:
+    return Path(os.environ.get("LEGISRAG_INDEX_DIR", data_dir() / "index"))
+
+
+def model_cache_dir() -> Path:
+    return Path(os.environ.get("LEGISRAG_MODEL_CACHE", data_dir() / "models"))
+
+
+def env_float(name: str, default: float) -> float:
+    raw = os.environ.get(name)
+    return float(raw) if raw else default
+
+
+def env_str(name: str, default: str) -> str:
+    return os.environ.get(name) or default

@@ -7,9 +7,15 @@ license = "MIT"
 authors = [{ name = "Kalebe Pereira da Cruz" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "bm25s>=0.3.17",
+    "fastapi>=0.165.0",
+    "fastembed>=0.9.1",
     "httpx>=0.29.0",
+    "lancedb>=0.42.1",
     "pydantic>=2.14.4",
+    "pystemmer>=3.1.0",
     "typer>=0.29.3",
+    "uvicorn[standard]>=0.55.0",
 ]
 
 [project.scripts]
@@ -35,14 +41,22 @@ strict = true
 python_version = "3.12"
 files = ["src", "tests"]
 
+[[tool.mypy.overrides]]
+module = ["Stemmer", "bm25s", "bm25s.*"]
+ignore_missing_imports = true
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra --strict-markers"
-markers = ["network: testes que acessam a internet (desligados por padrão)"]
+addopts = "-ra --strict-markers -m 'not network'"
+filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]
+markers = [
+    "network: testes que baixam o modelo de embeddings (rodam no job \"Busca\" do CI)",
+]
 
 [tool.coverage.run]
 source = ["legisrag"]
 branch = true
+omit = ["*/legisrag/app.py"]
 
 [tool.coverage.report]
 fail_under = 80

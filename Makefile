@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 UV ?= uv
 
-.PHONY: help setup collect ingest sources index eval serve test lint typecheck check
+.PHONY: help setup collect ingest sources index ask eval serve test lint typecheck check
 
 help: ## Lista os comandos
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-10s %s\n", $$1, $$2}'
@@ -20,14 +20,17 @@ ingest: ## Limpa e divide as leis versionadas em data/raw (sem rede)
 sources: ## Regenera DATA_SOURCES.md a partir do manifesto
 	$(UV) run legisrag sources
 
-index: ## Indexação híbrida (marco 2)
-	@echo "Indexação chega no marco 2." && exit 1
+index: ## Cria o índice híbrido (baixa o modelo de embeddings na 1ª vez)
+	$(UV) run legisrag index
+
+ask: ## Pergunta pela linha de comando: make ask Q="o que é dado sensível?"
+	$(UV) run legisrag ask "$(Q)"
 
 eval: ## Avaliação automatizada (marco 4)
 	@echo "Avaliação chega no marco 4." && exit 1
 
-serve: ## API e interface (marcos 2 e 5)
-	@echo "API e interface chegam nos marcos 2 e 5." && exit 1
+serve: ## Sobe a API em http://127.0.0.1:8000 (docs em /docs)
+	$(UV) run legisrag serve
 
 test: ## Testes com cobertura (sem rede, sem chave)
 	$(UV) run pytest --cov --cov-report=term-missing
