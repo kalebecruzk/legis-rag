@@ -100,3 +100,26 @@ def test_collect_command(monkeypatch: pytest.MonkeyPatch, data_dir: Path) -> Non
     result = runner.invoke(cli.app, ["collect"])
     assert result.exit_code == 0
     assert "X: 1 bytes" in result.output
+
+
+def test_index_requires_chunks(data_dir: Path) -> None:
+    result = runner.invoke(cli.app, ["index", "--model", "hash"])
+    assert result.exit_code == 1
+    assert "make ingest" in result.output
+
+
+def test_index_and_ask(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LEGISRAG_MIN_SIMILARITY", "0.2")
+    assert runner.invoke(cli.app, ["ingest"]).exit_code == 0
+    result = runner.invoke(cli.app, ["index", "--model", "hash"])
+    assert result.exit_code == 0, result.output
+    assert "embeddings hash-256" in result.output
+    assert (data_dir / "index" / "meta.json").exists()
+
+    ok = runner.invoke(cli.app, ["ask", "neutralidade de rede", "--k", "2"])
+    assert ok.exit_code == 0, ok.output
+    assert "MCI, art. 9º" in ok.output
+    assert "Informação educativa, não é parecer jurídico." in ok.output
+
+    refused = runner.invoke(cli.app, ["ask", "alíquota icms paulo"])
+    assert "Não encontrei base legal" in refused.output

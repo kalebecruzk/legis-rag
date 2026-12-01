@@ -4,7 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from legisrag.models import Lei
+from legisrag.chunking import chunk_law
+from legisrag.embeddings import HashEmbedder
+from legisrag.index import build_index
+from legisrag.models import Chunk, Lei
 from legisrag.parse import parse_law
 from legisrag.sources import LAWS, LawSource
 
@@ -38,3 +41,16 @@ def real_raw() -> dict[str, bytes]:
 @pytest.fixture(scope="session")
 def real_leis(real_raw: dict[str, bytes]) -> dict[str, Lei]:
     return {law.id: parse_law(law, real_raw[law.id]) for law in LAWS}
+
+
+@pytest.fixture(scope="session")
+def real_chunks(real_leis: dict[str, Lei]) -> list[Chunk]:
+    return [c for law in LAWS for c in chunk_law(real_leis[law.id])]
+
+
+@pytest.fixture(scope="session")
+def hash_index(tmp_path_factory: pytest.TempPathFactory, real_chunks: list[Chunk]) -> Path:
+    """Índice completo do corpus real com embeddings de hashing (sem rede)."""
+    out = tmp_path_factory.mktemp("index")
+    build_index(real_chunks, HashEmbedder(), out)
+    return out
