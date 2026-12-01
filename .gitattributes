@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# HTML oficial coletado: bytes preservados para conferência de sha256
+data/raw/*.html -text -diff linguist-vendored
+tests/fixtures/*.html -text -diff

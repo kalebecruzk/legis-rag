@@ -1,0 +1,40 @@
+{
+  "leis": [
+    {
+      "id": "lgpd",
+      "sigla": "LGPD",
+      "titulo_oficial": "Lei nº 13.709, de 14 de agosto de 2018",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+      "url_final": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+      "coletado_em": "2026-12-01T22:51:30Z",
+      "sha256": "1dbef06710da3fd0e42400a3d5adf1bd58f4a4b6ac7e10f4ec317b3f18615400",
+      "bytes": 310252,
+      "versao": "Texto atualizado do Planalto, com alterações até: Lei nº 15.352, de 2026",
+      "ultima_norma_alteradora": "Lei nº 15.352, de 2026"
+    },
+    {
+      "id": "mci",
+      "sigla": "MCI",
+      "titulo_oficial": "Lei nº 12.965, de 23 de abril de 2014",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm",
+      "url_final": "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm",
+      "coletado_em": "2026-12-01T22:51:31Z",
+      "sha256": "f6283b2322fc173880449dec980f66a359de8ebc4e7bd4e119e456d92f1522ef",
+      "bytes": 119976,
+      "versao": "Texto atualizado do Planalto, com alterações até: Medida Provisória nº 1.068, de 2021",
+      "ultima_norma_alteradora": "Medida Provisória nº 1.068, de 2021"
+    },
+    {
+      "id": "cdc",
+      "sigla": "CDC",
+      "titulo_oficial": "Lei nº 8.078, de 11 de setembro de 1990",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l8078.htm",
+      "url_final": "https://www.planalto.gov.br/ccivil_03/leis/l8078.htm",
+      "coletado_em": "2026-12-01T22:51:32Z",
+      "sha256": "10a270bc419f76f3d031fe2ed398941f8447d15ac2414a35a10221b88d71065d",
+      "bytes": 207564,
+      "versao": "Texto atualizado do Planalto, com alterações até: Medida Provisória nº 1.393, de 2026",
+      "ultima_norma_alteradora": "Medida Provisória nº 1.393, de 2026"
+    }
+  ]
+}

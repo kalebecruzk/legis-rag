@@ -1,0 +1,60 @@
+[project]
+name = "legisrag"
+version = "0.1.0"
+description = "Assistente de perguntas e respostas sobre legislação brasileira de dados e internet, com citação do artigo exato."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Kalebe Pereira da Cruz" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+    "typer>=0.29.3",
+]
+
+[project.scripts]
+legisrag = "legisrag.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "RUF", "PTH", "S", "C4", "PL"]
+ignore = ["PLR2004", "PLR0913", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004", "S105"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["network: testes que acessam a internet (desligados por padrão)"]
+
+[tool.coverage.run]
+source = ["legisrag"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true
+exclude_also = ["if __name__ == .__main__.:", "if TYPE_CHECKING:"]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
