@@ -10,7 +10,8 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from legisrag import __version__
-from legisrag.service import AVISO, Citacao, Resposta, RetrievalService, to_citacoes
+from legisrag.service import AVISO, AnswerService, Citacao, Resposta, to_citacoes
+from legisrag.versions import HistoricoArtigo
 
 MAX_PERGUNTA = 500
 
@@ -26,7 +27,7 @@ class Busca(BaseModel):
     aviso: str = AVISO
 
 
-def create_app(service_factory: Callable[[], RetrievalService]) -> FastAPI:
+def create_app(service_factory: Callable[[], AnswerService]) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.service = service_factory()
@@ -40,16 +41,22 @@ def create_app(service_factory: Callable[[], RetrievalService]) -> FastAPI:
         lifespan=lifespan,
     )
 
-    def service(request: Request) -> RetrievalService:
-        svc: RetrievalService | None = getattr(request.app.state, "service", None)
+    def service(request: Request) -> AnswerService:
+        svc: AnswerService | None = getattr(request.app.state, "service", None)
         if svc is None:  # pragma: no cover - só antes do lifespan
             raise HTTPException(503, "Serviço iniciando")
         return svc
 
     @app.get("/health")
     def health(request: Request) -> dict[str, str | int]:
-        meta = service(request).retriever.index.meta
-        return {"status": "ok", "trechos": meta.trechos, "embedding": meta.embedding_model}
+        svc = service(request)
+        meta = svc.retriever.index.meta
+        return {
+            "status": "ok",
+            "trechos": meta.trechos,
+            "embedding": meta.embedding_model,
+            "llm": svc.llm.name if svc.llm else "nenhum (modo somente recuperação)",
+        }
 
     @app.get("/search", response_model=Busca)
     def search(
@@ -60,6 +67,14 @@ def create_app(service_factory: Callable[[], RetrievalService]) -> FastAPI:
         """Busca híbrida sem filtro de evidência: devolve os trechos mais relevantes."""
         result = service(request).search(q, k)
         return Busca(pergunta=q, resultados=to_citacoes(result))
+
+    @app.get("/versoes/{lei}/{artigo}", response_model=HistoricoArtigo)
+    def versoes(request: Request, lei: str, artigo: str) -> HistoricoArtigo:
+        """Dispositivos alterados do artigo, com redações anteriores do Planalto e o diff."""
+        try:
+            return service(request).historico(lei, artigo)
+        except KeyError as exc:
+            raise HTTPException(404, str(exc).strip("'\"")) from exc
 
     @app.post("/ask", response_model=Resposta)
     def ask(request: Request, body: Pergunta) -> Resposta:

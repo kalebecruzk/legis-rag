@@ -127,6 +127,15 @@ class Lei(BaseModel):
         return f"Texto atualizado do Planalto, com alterações até: {ultima.norma}"
 
 
+class HistoricoDispositivo(BaseModel):
+    """Alterações de um dispositivo coberto pelo trecho, com as redações anteriores do Planalto."""
+
+    citacao: str
+    texto_atual: str
+    anotacoes: list[Anotacao] = Field(default_factory=list)
+    versoes_anteriores: list[VersaoAnterior] = Field(default_factory=list)
+
+
 class Chunk(BaseModel):
     """Unidade de recuperação: um dispositivo e seus filhos, nunca um corte por tamanho cego."""
 
@@ -141,3 +150,4 @@ class Chunk(BaseModel):
     url: str
     alterado: bool
     situacao: Situacao
+    historico: list[HistoricoDispositivo] = Field(default_factory=list)

@@ -20,6 +20,8 @@ runner = CliRunner()
 def data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     shutil.copytree(RAW_DIR, tmp_path / "raw")
     monkeypatch.setenv("LEGISRAG_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("LEGISRAG_EMBEDDING_MODEL", "hash")
+    monkeypatch.delenv("LEGISRAG_LLM_PROVIDER", raising=False)
     return tmp_path
 
 
@@ -123,3 +125,14 @@ def test_index_and_ask(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
     refused = runner.invoke(cli.app, ["ask", "alíquota icms paulo"])
     assert "Não encontrei base legal" in refused.output
+
+
+def test_versoes_command(data_dir: Path) -> None:
+    assert runner.invoke(cli.app, ["versoes", "lgpd", "5"]).exit_code == 1
+    assert runner.invoke(cli.app, ["ingest"]).exit_code == 0
+    result = runner.invoke(cli.app, ["versoes", "lgpd", "5"])
+    assert result.exit_code == 0, result.output
+    assert "LGPD, art. 5º, XIX" in result.output
+    assert "Anterior 1:" in result.output
+    assert "sem alterações" in runner.invoke(cli.app, ["versoes", "mci", "9"]).output
+    assert runner.invoke(cli.app, ["versoes", "lgpd", "999"]).exit_code == 1

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
+import tempfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -45,7 +47,24 @@ def corpus_hash(chunks: list[Chunk]) -> str:
 
 
 def build_index(chunks: list[Chunk], embedder: Embedder, out_dir: Path) -> IndexMeta:
-    out_dir.mkdir(parents=True, exist_ok=True)
+    """Grava o índice num diretório temporário e só troca pelo atual quando tudo deu certo."""
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix=f".{out_dir.name}-", dir=out_dir.parent))
+    try:
+        meta = _write_index(chunks, embedder, tmp)
+        old = out_dir.with_name(f".{out_dir.name}-old")
+        shutil.rmtree(old, ignore_errors=True)
+        if out_dir.exists():
+            out_dir.rename(old)
+        tmp.rename(out_dir)
+        shutil.rmtree(old, ignore_errors=True)
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
+    return meta
+
+
+def _write_index(chunks: list[Chunk], embedder: Embedder, out_dir: Path) -> IndexMeta:
     docs = [document_text(c) for c in chunks]
     vectors = embedder.embed_documents(docs)
     rows = [
@@ -78,6 +97,12 @@ class LoadedIndex:
     ids: list[str]
     table: lancedb.table.Table
     bm25: bm25s.BM25
+
+
+def check_fresh(index: LoadedIndex, chunks_path: Path) -> None:
+    """Falha se o corpus processado mudou depois da indexação (evita citar redação antiga)."""
+    if chunks_path.exists() and corpus_hash(load_chunks(chunks_path)) != index.meta.corpus_sha256:
+        raise RuntimeError("Índice desatualizado em relação a data/processed: rode `make index`.")
 
 
 def load_index(index_dir: Path) -> LoadedIndex:

@@ -9,7 +9,16 @@ from __future__ import annotations
 
 from urllib.parse import quote
 
-from legisrag.models import Artigo, Chunk, Dispositivo, Lei, Situacao, TipoDispositivo
+from legisrag.models import (
+    Artigo,
+    Chunk,
+    Dispositivo,
+    HistoricoDispositivo,
+    Lei,
+    Situacao,
+    TipoAnotacao,
+    TipoDispositivo,
+)
 
 DEFAULT_MAX_CHARS = 1800
 _CONTEXT_CHARS = 300
@@ -29,6 +38,35 @@ def _render(node: Dispositivo) -> str:
 
 def _altered(node: Dispositivo) -> bool:
     return node.alterado or any(_altered(f) for f in node.filhos if f.situacao in _INDEXABLE)
+
+
+_ALTERING = {
+    TipoAnotacao.REDACAO_DADA,
+    TipoAnotacao.INCLUIDO,
+    TipoAnotacao.REVOGADO,
+    TipoAnotacao.RENUMERADO,
+}
+
+
+def _history(
+    lei: Lei, artigo: Artigo, path: list[Dispositivo], recursive: bool
+) -> list[HistoricoDispositivo]:
+    node = path[-1]
+    out: list[HistoricoDispositivo] = []
+    if node.alterado:
+        out.append(
+            HistoricoDispositivo(
+                citacao=citation(lei, artigo, path),
+                texto_atual=node.texto,
+                anotacoes=[a for a in node.anotacoes if a.tipo in _ALTERING],
+                versoes_anteriores=node.versoes_anteriores,
+            )
+        )
+    if recursive:
+        for filho in node.filhos:
+            if filho.situacao in _INDEXABLE:
+                out.extend(_history(lei, artigo, [*path, filho], recursive=True))
+    return out
 
 
 def article_label_short(artigo: Artigo) -> str:
@@ -115,6 +153,7 @@ def _emit(  # noqa: PLR0917
             url=anchor_url(lei, artigo, node),
             alterado=node.alterado if split else _altered(node),
             situacao=node.situacao,
+            historico=_history(lei, artigo, path, recursive=not split),
         )
     )
     if split:

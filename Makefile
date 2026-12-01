@@ -24,7 +24,8 @@ index: ## Cria o índice híbrido (baixa o modelo de embeddings na 1ª vez)
 	$(UV) run legisrag index
 
 ask: ## Pergunta pela linha de comando: make ask Q="o que é dado sensível?"
-	$(UV) run legisrag ask "$(Q)"
+	@test -n '$(subst ','\'',$(value Q))' || (echo 'Uso: make ask Q="sua pergunta"' && exit 1)
+	$(UV) run legisrag ask '$(subst ','\'',$(value Q))'
 
 eval: ## Avaliação automatizada (marco 4)
 	@echo "Avaliação chega no marco 4." && exit 1

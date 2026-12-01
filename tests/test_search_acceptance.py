@@ -10,7 +10,7 @@ from legisrag.embeddings import make_embedder
 from legisrag.index import build_index, load_index
 from legisrag.models import Chunk
 from legisrag.retrieval import HybridRetriever
-from legisrag.service import RetrievalService, Status
+from legisrag.service import AnswerService, Status
 
 pytestmark = pytest.mark.network
 
@@ -36,15 +36,15 @@ FORA_DO_ESCOPO = [
 
 
 @pytest.fixture(scope="module")
-def service(tmp_path_factory: pytest.TempPathFactory, real_chunks: list[Chunk]) -> RetrievalService:
+def service(tmp_path_factory: pytest.TempPathFactory, real_chunks: list[Chunk]) -> AnswerService:
     out: Path = tmp_path_factory.mktemp("real-index")
     embedder = make_embedder()
     build_index(real_chunks, embedder, out)
-    return RetrievalService(HybridRetriever(load_index(out), embedder))
+    return AnswerService(HybridRetriever(load_index(out), embedder))
 
 
 @pytest.mark.parametrize(("pergunta", "esperado"), EM_ESCOPO)
-def test_expected_article_in_top5(service: RetrievalService, pergunta: str, esperado: str) -> None:
+def test_expected_article_in_top5(service: AnswerService, pergunta: str, esperado: str) -> None:
     resposta = service.ask(pergunta, k=5)
     assert resposta.status is Status.OK, resposta.diagnostico
     ids = [f"{c.lei.lower()}:art{c.artigo}:" for c in resposta.citacoes]
@@ -52,7 +52,7 @@ def test_expected_article_in_top5(service: RetrievalService, pergunta: str, espe
 
 
 @pytest.mark.parametrize("pergunta", FORA_DO_ESCOPO)
-def test_out_of_scope_is_refused(service: RetrievalService, pergunta: str) -> None:
+def test_out_of_scope_is_refused(service: AnswerService, pergunta: str) -> None:
     resposta = service.ask(pergunta)
     assert resposta.status is Status.SEM_BASE_LEGAL, resposta.diagnostico
     assert resposta.citacoes == []
