@@ -27,8 +27,8 @@ ask: ## Pergunta pela linha de comando: make ask Q="o que é dado sensível?"
 	@test -n '$(subst ','\'',$(value Q))' || (echo 'Uso: make ask Q="sua pergunta"' && exit 1)
 	$(UV) run legisrag ask '$(subst ','\'',$(value Q))'
 
-eval: ## Avaliação automatizada (marco 4)
-	@echo "Avaliação chega no marco 4." && exit 1
+eval: ## Avaliação (recall@k, MRR, recusa); falha se cair além de eval/config.toml
+	$(UV) run legisrag eval
 
 serve: ## Sobe a API em http://127.0.0.1:8000 (docs em /docs)
 	$(UV) run legisrag serve

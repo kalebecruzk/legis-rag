@@ -1,0 +1,94 @@
+{"id": "q001", "pergunta": "O que a LGPD considera dado pessoal sensível?", "tipo": "escopo", "esperados": ["lgpd:5"], "revisao": "pendente de revisão humana"}
+{"id": "q002", "pergunta": "Em quais hipóteses uma empresa pode tratar dados pessoais?", "tipo": "escopo", "esperados": ["lgpd:7"], "revisao": "pendente de revisão humana"}
+{"id": "q003", "pergunta": "Como deve ser fornecido o consentimento do titular dos dados?", "tipo": "escopo", "esperados": ["lgpd:8"], "revisao": "pendente de revisão humana"}
+{"id": "q004", "pergunta": "Posso revogar o consentimento que dei para o uso dos meus dados?", "tipo": "escopo", "esperados": ["lgpd:8", "lgpd:18"], "revisao": "pendente de revisão humana"}
+{"id": "q005", "pergunta": "Quando o legítimo interesse do controlador justifica o tratamento de dados?", "tipo": "escopo", "esperados": ["lgpd:10"], "revisao": "pendente de revisão humana"}
+{"id": "q006", "pergunta": "Em que situações dados pessoais sensíveis podem ser tratados?", "tipo": "escopo", "esperados": ["lgpd:11"], "revisao": "pendente de revisão humana"}
+{"id": "q007", "pergunta": "Dados anonimizados são considerados dados pessoais?", "tipo": "escopo", "esperados": ["lgpd:12"], "revisao": "pendente de revisão humana"}
+{"id": "q008", "pergunta": "Quais cuidados são exigidos no tratamento de dados de crianças e adolescentes?", "tipo": "escopo", "esperados": ["lgpd:14"], "revisao": "pendente de revisão humana"}
+{"id": "q009", "pergunta": "Quais direitos o titular pode exigir do controlador?", "tipo": "escopo", "esperados": ["lgpd:18"], "revisao": "pendente de revisão humana"}
+{"id": "q010", "pergunta": "Posso pedir revisão de uma decisão tomada só por algoritmo?", "tipo": "escopo", "esperados": ["lgpd:20"], "revisao": "pendente de revisão humana"}
+{"id": "q011", "pergunta": "Quando termina o tratamento de dados pessoais?", "tipo": "escopo", "esperados": ["lgpd:15"], "revisao": "pendente de revisão humana"}
+{"id": "q012", "pergunta": "Depois do fim do tratamento, os dados pessoais devem ser apagados?", "tipo": "escopo", "esperados": ["lgpd:16"], "revisao": "pendente de revisão humana"}
+{"id": "q013", "pergunta": "Quais princípios as atividades de tratamento de dados devem observar?", "tipo": "escopo", "esperados": ["lgpd:6"], "revisao": "pendente de revisão humana"}
+{"id": "q014", "pergunta": "Quais são os fundamentos da disciplina da proteção de dados pessoais?", "tipo": "escopo", "esperados": ["lgpd:2"], "revisao": "pendente de revisão humana"}
+{"id": "q015", "pergunta": "A LGPD vale para empresas estrangeiras que tratam dados de pessoas no Brasil?", "tipo": "escopo", "esperados": ["lgpd:3"], "revisao": "pendente de revisão humana"}
+{"id": "q016", "pergunta": "Em quais casos a LGPD não se aplica?", "tipo": "escopo", "esperados": ["lgpd:4"], "revisao": "pendente de revisão humana"}
+{"id": "q017", "pergunta": "Quando é permitida a transferência internacional de dados pessoais?", "tipo": "escopo", "esperados": ["lgpd:33"], "revisao": "pendente de revisão humana"}
+{"id": "q018", "pergunta": "A empresa é obrigada a ter um encarregado de dados?", "tipo": "escopo", "esperados": ["lgpd:41"], "revisao": "pendente de revisão humana"}
+{"id": "q019", "pergunta": "Quem responde por danos causados por tratamento irregular de dados?", "tipo": "escopo", "esperados": ["lgpd:42"], "revisao": "pendente de revisão humana"}
+{"id": "q020", "pergunta": "Em que casos o agente de tratamento não é responsabilizado por danos?", "tipo": "escopo", "esperados": ["lgpd:43"], "revisao": "pendente de revisão humana"}
+{"id": "q021", "pergunta": "Que medidas de segurança os agentes de tratamento devem adotar para proteger os dados?", "tipo": "escopo", "esperados": ["lgpd:46"], "revisao": "pendente de revisão humana"}
+{"id": "q022", "pergunta": "O controlador precisa comunicar vazamento de dados ao titular e à autoridade?", "tipo": "escopo", "esperados": ["lgpd:48"], "revisao": "pendente de revisão humana"}
+{"id": "q023", "pergunta": "Quais sanções administrativas podem ser aplicadas a quem descumpre a LGPD?", "tipo": "escopo", "esperados": ["lgpd:52"], "revisao": "pendente de revisão humana"}
+{"id": "q024", "pergunta": "Qual é o valor máximo da multa por infração à LGPD?", "tipo": "escopo", "esperados": ["lgpd:52"], "revisao": "pendente de revisão humana"}
+{"id": "q025", "pergunta": "Quando a autoridade pode exigir relatório de impacto à proteção de dados?", "tipo": "escopo", "esperados": ["lgpd:38"], "revisao": "pendente de revisão humana"}
+{"id": "q026", "pergunta": "O controlador e o operador devem manter registro das operações de tratamento?", "tipo": "escopo", "esperados": ["lgpd:37"], "revisao": "pendente de revisão humana"}
+{"id": "q027", "pergunta": "O operador pode tratar dados fora das instruções do controlador?", "tipo": "escopo", "esperados": ["lgpd:39"], "revisao": "pendente de revisão humana"}
+{"id": "q028", "pergunta": "Quais são as competências da ANPD?", "tipo": "escopo", "esperados": ["lgpd:55-J"], "revisao": "pendente de revisão humana"}
+{"id": "q029", "pergunta": "Como o poder público pode tratar dados pessoais?", "tipo": "escopo", "esperados": ["lgpd:23"], "revisao": "pendente de revisão humana"}
+{"id": "q030", "pergunta": "Em quanto tempo o controlador deve informar se trata meus dados e me dar acesso a eles?", "tipo": "escopo", "esperados": ["lgpd:19"], "revisao": "pendente de revisão humana"}
+{"id": "q031", "pergunta": "Que informações o titular tem direito de receber sobre o tratamento dos seus dados?", "tipo": "escopo", "esperados": ["lgpd:9"], "revisao": "pendente de revisão humana"}
+{"id": "q032", "pergunta": "Controladores podem criar regras de boas práticas e governança em proteção de dados?", "tipo": "escopo", "esperados": ["lgpd:50"], "revisao": "pendente de revisão humana"}
+{"id": "q033", "pergunta": "Dados de saúde podem ser compartilhados para obter vantagem econômica?", "tipo": "escopo", "esperados": ["lgpd:11"], "revisao": "pendente de revisão humana"}
+{"id": "q034", "pergunta": "Quando a LGPD entrou em vigor?", "tipo": "escopo", "esperados": ["lgpd:65"], "revisao": "pendente de revisão humana"}
+{"id": "q035", "pergunta": "Órgãos de pesquisa podem acessar dados pessoais em estudos de saúde pública?", "tipo": "escopo", "esperados": ["lgpd:13"], "revisao": "pendente de revisão humana"}
+{"id": "q036", "pergunta": "Como funciona o direito à portabilidade dos dados pessoais?", "tipo": "escopo", "esperados": ["lgpd:18"], "revisao": "pendente de revisão humana"}
+{"id": "q037", "pergunta": "Quem compõe o Conselho Nacional de Proteção de Dados Pessoais e da Privacidade?", "tipo": "escopo", "esperados": ["lgpd:58-A"], "revisao": "pendente de revisão humana"}
+{"id": "q038", "pergunta": "Quais são os direitos dos usuários de internet no Brasil?", "tipo": "escopo", "esperados": ["mci:7"], "revisao": "pendente de revisão humana"}
+{"id": "q039", "pergunta": "O provedor pode tratar de forma diferente pacotes de dados conforme o conteúdo?", "tipo": "escopo", "esperados": ["mci:9"], "revisao": "pendente de revisão humana"}
+{"id": "q040", "pergunta": "Por quanto tempo o provedor de conexão deve guardar os registros de conexão?", "tipo": "escopo", "esperados": ["mci:13"], "revisao": "pendente de revisão humana"}
+{"id": "q041", "pergunta": "Por quanto tempo o provedor de aplicações deve guardar os registros de acesso?", "tipo": "escopo", "esperados": ["mci:15"], "revisao": "pendente de revisão humana"}
+{"id": "q042", "pergunta": "O provedor de conexão pode guardar registros de acesso a aplicações de internet?", "tipo": "escopo", "esperados": ["mci:14"], "revisao": "pendente de revisão humana"}
+{"id": "q043", "pergunta": "O provedor de aplicações responde por conteúdo publicado por terceiros?", "tipo": "escopo", "esperados": ["mci:19"], "revisao": "pendente de revisão humana"}
+{"id": "q044", "pergunta": "O provedor responde pela divulgação de imagens íntimas sem autorização?", "tipo": "escopo", "esperados": ["mci:21"], "revisao": "pendente de revisão humana"}
+{"id": "q045", "pergunta": "O provedor de conexão à internet responde por danos de conteúdo gerado por terceiros?", "tipo": "escopo", "esperados": ["mci:18"], "revisao": "pendente de revisão humana"}
+{"id": "q046", "pergunta": "Como pedir ao juiz o fornecimento de registros de conexão para formar prova?", "tipo": "escopo", "esperados": ["mci:22"], "revisao": "pendente de revisão humana"}
+{"id": "q047", "pergunta": "Quais são os princípios da disciplina do uso da internet no Brasil?", "tipo": "escopo", "esperados": ["mci:3"], "revisao": "pendente de revisão humana"}
+{"id": "q048", "pergunta": "O que o Marco Civil define como registro de conexão?", "tipo": "escopo", "esperados": ["mci:5"], "revisao": "pendente de revisão humana"}
+{"id": "q049", "pergunta": "A lei brasileira se aplica à coleta de dados feita no Brasil por empresa estrangeira?", "tipo": "escopo", "esperados": ["mci:11"], "revisao": "pendente de revisão humana"}
+{"id": "q050", "pergunta": "Quais sanções o Marco Civil prevê para violação da privacidade de registros e dados?", "tipo": "escopo", "esperados": ["mci:12"], "revisao": "pendente de revisão humana"}
+{"id": "q051", "pergunta": "A garantia de privacidade nas comunicações é condição para o pleno exercício do acesso à internet?", "tipo": "escopo", "esperados": ["mci:8"], "revisao": "pendente de revisão humana"}
+{"id": "q052", "pergunta": "Qual é o fundamento da disciplina do uso da internet no Brasil?", "tipo": "escopo", "esperados": ["mci:2"], "revisao": "pendente de revisão humana"}
+{"id": "q053", "pergunta": "Os pais podem usar programa de controle parental para os filhos na internet?", "tipo": "escopo", "esperados": ["mci:29"], "revisao": "pendente de revisão humana"}
+{"id": "q054", "pergunta": "Quem é considerado consumidor pelo CDC?", "tipo": "escopo", "esperados": ["cdc:2"], "revisao": "pendente de revisão humana"}
+{"id": "q055", "pergunta": "Quem é considerado fornecedor?", "tipo": "escopo", "esperados": ["cdc:3"], "revisao": "pendente de revisão humana"}
+{"id": "q056", "pergunta": "Quais são os direitos básicos do consumidor?", "tipo": "escopo", "esperados": ["cdc:6"], "revisao": "pendente de revisão humana"}
+{"id": "q057", "pergunta": "Posso desistir de uma compra feita pela internet?", "tipo": "escopo", "esperados": ["cdc:49"], "revisao": "pendente de revisão humana"}
+{"id": "q058", "pergunta": "O fabricante responde por defeito do produto mesmo sem culpa?", "tipo": "escopo", "esperados": ["cdc:12"], "revisao": "pendente de revisão humana"}
+{"id": "q059", "pergunta": "Qual o prazo para reclamar de vício aparente em produto?", "tipo": "escopo", "esperados": ["cdc:26"], "revisao": "pendente de revisão humana"}
+{"id": "q060", "pergunta": "Em quanto tempo prescreve a ação de reparação por danos causados por produto defeituoso?", "tipo": "escopo", "esperados": ["cdc:27"], "revisao": "pendente de revisão humana"}
+{"id": "q061", "pergunta": "O que é publicidade enganosa ou abusiva?", "tipo": "escopo", "esperados": ["cdc:37"], "revisao": "pendente de revisão humana"}
+{"id": "q062", "pergunta": "Quais práticas abusivas são proibidas ao fornecedor?", "tipo": "escopo", "esperados": ["cdc:39"], "revisao": "pendente de revisão humana"}
+{"id": "q063", "pergunta": "Quem paga uma cobrança indevida tem direito à devolução em dobro?", "tipo": "escopo", "esperados": ["cdc:42"], "revisao": "pendente de revisão humana"}
+{"id": "q064", "pergunta": "Quais cláusulas contratuais são nulas nas relações de consumo?", "tipo": "escopo", "esperados": ["cdc:51"], "revisao": "pendente de revisão humana"}
+{"id": "q065", "pergunta": "O consumidor pode acessar as informações sobre ele em cadastros e bancos de dados?", "tipo": "escopo", "esperados": ["cdc:43"], "revisao": "pendente de revisão humana"}
+{"id": "q066", "pergunta": "O que é contrato de adesão?", "tipo": "escopo", "esperados": ["cdc:54"], "revisao": "pendente de revisão humana"}
+{"id": "q067", "pergunta": "Como o CDC trata a prevenção do superendividamento?", "tipo": "escopo", "esperados": ["cdc:54-A"], "revisao": "pendente de revisão humana"}
+{"id": "q068", "pergunta": "Quando o juiz pode inverter o ônus da prova a favor do consumidor?", "tipo": "escopo", "esperados": ["cdc:6"], "revisao": "pendente de revisão humana"}
+{"id": "q069", "pergunta": "O prestador de serviços responde por defeitos na prestação do serviço?", "tipo": "escopo", "esperados": ["cdc:14"], "revisao": "pendente de revisão humana"}
+{"id": "q070", "pergunta": "Quando o juiz pode desconsiderar a personalidade jurídica da empresa?", "tipo": "escopo", "esperados": ["cdc:28"], "revisao": "pendente de revisão humana"}
+{"id": "q071", "pergunta": "O fornecedor de serviço é obrigado a entregar orçamento prévio?", "tipo": "escopo", "esperados": ["cdc:40"], "revisao": "pendente de revisão humana"}
+{"id": "q072", "pergunta": "A oferta anunciada obriga o fornecedor?", "tipo": "escopo", "esperados": ["cdc:30"], "revisao": "pendente de revisão humana"}
+{"id": "q073", "pergunta": "O que posso fazer se o fornecedor se recusar a cumprir a oferta?", "tipo": "escopo", "esperados": ["cdc:35"], "revisao": "pendente de revisão humana"}
+{"id": "q074", "pergunta": "Em quanto tempo o fornecedor deve sanar o vício do produto?", "tipo": "escopo", "esperados": ["cdc:18"], "revisao": "pendente de revisão humana"}
+{"id": "q075", "pergunta": "A garantia contratual substitui a garantia legal?", "tipo": "escopo", "esperados": ["cdc:50"], "revisao": "pendente de revisão humana"}
+{"id": "q076", "pergunta": "Como devem ser interpretadas as cláusulas de contrato de consumo?", "tipo": "escopo", "esperados": ["cdc:47"], "revisao": "pendente de revisão humana"}
+{"id": "q077", "pergunta": "O consumidor pode propor ação contra o fornecedor no próprio domicílio?", "tipo": "escopo", "esperados": ["cdc:101"], "revisao": "pendente de revisão humana"}
+{"id": "q078", "pergunta": "Quem pode propor ação coletiva em defesa dos consumidores?", "tipo": "escopo", "esperados": ["cdc:82"], "revisao": "pendente de revisão humana"}
+{"id": "q079", "pergunta": "Quais sanções administrativas podem ser aplicadas ao fornecedor que infringe o CDC?", "tipo": "escopo", "esperados": ["cdc:56"], "revisao": "pendente de revisão humana"}
+{"id": "f001", "pergunta": "Qual é o prazo do aviso prévio na demissão sem justa causa?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f002", "pergunta": "Como calcular o IPVA do meu carro?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f003", "pergunta": "Qual é a pena para o crime de homicídio?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f004", "pergunta": "Como dar entrada no divórcio consensual?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f005", "pergunta": "Qual a idade mínima para tirar carteira de motorista?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f006", "pergunta": "Qual a alíquota máxima do imposto de renda?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f007", "pergunta": "Como registrar uma marca no INPI?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f008", "pergunta": "Qual a receita de bolo de chocolate?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f009", "pergunta": "Quem ganhou a Copa do Mundo de 2002?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f010", "pergunta": "Quais os requisitos do usucapião de imóvel urbano?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f011", "pergunta": "Quanto tempo dura a licença-maternidade?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f012", "pergunta": "Como abrir um MEI?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f013", "pergunta": "Qual o prazo para recorrer de multa de trânsito?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f014", "pergunta": "Como funciona a guarda compartilhada dos filhos?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}
+{"id": "f015", "pergunta": "Qual é a capital da Austrália?", "tipo": "fora_do_escopo", "esperados": [], "revisao": "pendente de revisão humana"}

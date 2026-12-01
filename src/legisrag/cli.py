@@ -1,7 +1,8 @@
-"""Linha de comando: ``legisrag collect | ingest | sources``."""
+"""Linha de comando do LegisRAG (``legisrag --help``)."""
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Annotated
 
@@ -12,6 +13,16 @@ from legisrag.collect import collect as collect_sources
 from legisrag.collect import load_manifest, write_manifest
 from legisrag.datasources import render, sync_manifest
 from legisrag.embeddings import make_embedder
+from legisrag.evaluation import (
+    compare,
+    evaluate,
+    load_baseline,
+    load_config,
+    load_gold,
+    make_judge,
+    render_markdown,
+    write_baseline,
+)
 from legisrag.index import build_index, load_chunks
 from legisrag.ingest import ingest as run_ingest
 from legisrag.ingest import parse_all
@@ -23,6 +34,7 @@ app = typer.Typer(
 )
 
 DATA_SOURCES = config.PROJECT_ROOT / "DATA_SOURCES.md"
+EVAL_DIR = config.PROJECT_ROOT / "eval"
 
 
 @app.callback()
@@ -162,3 +174,45 @@ def serve(
     import uvicorn  # noqa: PLC0415 - só carrega o servidor quando necessário
 
     uvicorn.run("legisrag.app:app", host=host, port=port)
+
+
+@app.command(name="eval")
+def eval_(
+    ouro: Annotated[Path, typer.Option(help="Conjunto de ouro (JSONL).")] = EVAL_DIR / "ouro.jsonl",
+    saida: Annotated[Path, typer.Option(help="Pasta do relatório.")] = EVAL_DIR / "relatorios",
+    baseline: Annotated[Path, typer.Option(help="Métricas de referência.")] = EVAL_DIR
+    / "baseline.json",
+    atualizar_baseline: Annotated[
+        bool, typer.Option(help="Grava as métricas atuais como nova referência.")
+    ] = False,
+    juiz: Annotated[
+        bool, typer.Option(help="Mede fidelidade com LLM-juiz (exige chave; uso manual).")
+    ] = False,
+) -> None:
+    """Avalia recuperação, recusa e (com LLM) geração; falha se as métricas caírem."""
+    cfg = load_config(EVAL_DIR / "config.toml")
+    svc = build_service()
+    llm_juiz = make_judge(dict(os.environ)) if juiz else None
+    if juiz and llm_juiz is None:
+        typer.echo("--juiz exige LEGISRAG_JUIZ_PROVIDER ou LEGISRAG_LLM_PROVIDER.", err=True)
+        raise typer.Exit(code=2)
+    configuracao = {
+        "modelo_embeddings": svc.retriever.embedder.name,
+        "llm": svc.llm.name if svc.llm else "nenhum (somente recuperação)",
+        "juiz": llm_juiz.name if llm_juiz else "nenhum",
+        "min_similaridade": str(svc.retriever.min_similarity),
+        "min_bm25": str(svc.retriever.min_bm25),
+    }
+    rel = evaluate(svc, load_gold(ouro), configuracao, llm_juiz)
+    comparacao = compare(rel.metricas, load_baseline(baseline), cfg)
+    saida.mkdir(parents=True, exist_ok=True)
+    (saida / "ultimo.md").write_text(render_markdown(rel, comparacao, cfg), encoding="utf-8")
+    (saida / "ultimo.json").write_text(rel.model_dump_json(indent=2), encoding="utf-8")
+    for c in comparacao:
+        typer.echo(f"{c.metrica}: {c.atual:.3f}" + (" (REGREDIU)" if c.regrediu else ""))
+    typer.echo(f"Relatório: {saida / 'ultimo.md'}")
+    if atualizar_baseline:
+        write_baseline(rel, baseline)
+        typer.echo(f"Referência atualizada: {baseline}")
+    elif any(c.regrediu for c in comparacao):
+        raise typer.Exit(code=1)
