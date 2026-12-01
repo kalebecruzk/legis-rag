@@ -9,8 +9,8 @@ import typer
 
 from legisrag import config
 from legisrag.collect import collect as collect_sources
-from legisrag.collect import load_manifest
-from legisrag.datasources import render
+from legisrag.collect import load_manifest, write_manifest
+from legisrag.datasources import render, sync_manifest
 from legisrag.ingest import ingest as run_ingest
 from legisrag.ingest import parse_all
 
@@ -54,15 +54,26 @@ def sources(
     ] = False,
     output: Annotated[Path, typer.Option(help="Arquivo de saída.")] = DATA_SOURCES,
 ) -> None:
-    """Gera DATA_SOURCES.md a partir do manifesto."""
+    """Gera DATA_SOURCES.md e atualiza a versão no manifesto a partir do texto coletado."""
     manifest = load_manifest(config.manifest_path())
-    content = render(manifest, parse_all(config.raw_dir()))
+    leis = parse_all(config.raw_dir())
+    synced = sync_manifest(manifest, leis)
+    content = render(synced, leis)
     if check:
         current = output.read_text(encoding="utf-8") if output.exists() else ""
-        if current != content:
-            typer.echo(f"{output.name} desatualizado: rode `make sources`.", err=True)
+        stale = [
+            name
+            for name, ok in (
+                (output.name, current == content),
+                ("manifest.json", synced == manifest),
+            )
+            if not ok
+        ]
+        if stale:
+            typer.echo(f"{', '.join(stale)} desatualizado(s): rode `make sources`.", err=True)
             raise typer.Exit(code=1)
-        typer.echo(f"{output.name} em dia.")
+        typer.echo(f"{output.name} e manifest.json em dia.")
         return
+    write_manifest(synced, config.manifest_path())
     output.write_text(content, encoding="utf-8")
-    typer.echo(f"{output.name} atualizado.")
+    typer.echo(f"{output.name} e manifest.json atualizados.")

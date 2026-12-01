@@ -22,12 +22,24 @@ podem aparecer mesmo quando perderam a eficácia; o Planalto marca esses trechos
 """
 
 
+def sync_manifest(manifest: Manifest, leis: dict[str, Lei]) -> Manifest:
+    """Recalcula os campos derivados do texto (versão e última norma) com o parser atual."""
+    entries = []
+    for entry in manifest.leis:
+        lei = leis[entry.id]
+        ultima = lei.normas_alteradoras[-1].norma if lei.normas_alteradoras else None
+        entries.append(
+            entry.model_copy(update={"versao": lei.versao, "ultima_norma_alteradora": ultima})
+        )
+    return Manifest(leis=entries)
+
+
 def render(manifest: Manifest, leis: dict[str, Lei]) -> str:
     rows = []
     for entry in manifest.leis:
         rows.append(
             f"| {entry.sigla} | {entry.titulo_oficial} | <{entry.url}> | {entry.coletado_em} "
-            f"| {entry.versao} | `{entry.sha256[:16]}…` |"
+            f"| {leis[entry.id].versao} | `{entry.sha256[:16]}…` |"
         )
     details = []
     for entry in manifest.leis:

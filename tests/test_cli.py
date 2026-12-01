@@ -62,6 +62,18 @@ def test_sources_generate_and_check(data_dir: Path) -> None:
     assert runner.invoke(cli.app, ["sources", "--check", "--output", str(out)]).exit_code == 0
 
 
+def test_sources_check_detects_stale_manifest_version(data_dir: Path) -> None:
+    out = data_dir / "DATA_SOURCES.md"
+    assert runner.invoke(cli.app, ["sources", "--output", str(out)]).exit_code == 0
+    manifest_path = data_dir / "raw" / "manifest.json"
+    manifest = Manifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
+    manifest.leis[0].versao = "versão antiga"
+    manifest_path.write_text(manifest.model_dump_json(), encoding="utf-8")
+    result = runner.invoke(cli.app, ["sources", "--check", "--output", str(out)])
+    assert result.exit_code == 1
+    assert "manifest.json" in result.output
+
+
 def test_committed_data_sources_is_up_to_date() -> None:
     result = runner.invoke(cli.app, ["sources", "--check"])
     assert result.exit_code == 0, result.output

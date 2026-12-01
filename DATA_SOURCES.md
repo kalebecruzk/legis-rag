@@ -12,7 +12,7 @@ podem aparecer mesmo quando perderam a eficácia; o Planalto marca esses trechos
 
 | Lei | Norma | URL oficial | Coletado em (UTC) | Versão | sha256 |
 |---|---|---|---|---|---|
-| LGPD | Lei nº 13.709, de 14 de agosto de 2018 | <https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm> | 2026-12-01T22:51:30Z | Texto atualizado do Planalto, com alterações até: Lei nº 15.452, de 2026 | `1dbef06710da3fd0…` |
+| LGPD | Lei nº 13.709, de 14 de agosto de 2018 | <https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm> | 2026-12-01T22:51:30Z | Texto atualizado do Planalto, com alterações até: Lei nº 15.352, de 2026 | `1dbef06710da3fd0…` |
 | MCI | Lei nº 12.965, de 23 de abril de 2014 | <https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm> | 2026-12-01T22:51:31Z | Texto atualizado do Planalto, com alterações até: Medida Provisória nº 1.068, de 2021 | `f6283b2322fc1738…` |
 | CDC | Lei nº 8.078, de 11 de setembro de 1990 | <https://www.planalto.gov.br/ccivil_03/leis/l8078.htm> | 2026-12-01T22:51:32Z | Texto atualizado do Planalto, com alterações até: Medida Provisória nº 1.393, de 2026 | `10a270bc419f76f3…` |
 
