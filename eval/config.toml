@@ -1,0 +1,9 @@
+# Trava de regressão da avaliação (legisrag eval).
+# O CI falha se alguma métrica vigiada cair mais que a tolerância em relação a eval/baseline.json.
+max_queda = 0.02
+vigiadas = ["recall@5", "mrr", "recusa_correta", "resposta_no_escopo"]
+
+# Com 15 perguntas fora do escopo, uma única pergunta vale 0,067. A tolerância aceita
+# a variação de uma pergunta (diferença numérica do ONNX entre máquinas) e falha a partir de duas.
+[tolerancias]
+recusa_correta = 0.07

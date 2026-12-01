@@ -25,4 +25,8 @@ Requer [uv](https://docs.astral.sh/uv/) e Python 3.12 (o uv instala sozinho).
   1. `make collect` (baixa do Planalto e regenera `DATA_SOURCES.md`);
   2. revise o diff de `data/raw/manifest.json` e rode `make check`;
   3. abra um PR `feat(corpus): ...` explicando o que mudou na fonte.
+- **Avaliação:** `make eval` compara as métricas com `eval/baseline.json` e falha se uma
+  métrica vigiada cair além da tolerância de `eval/config.toml`. Para aceitar uma mudança
+  de métricas, rode `uv run legisrag eval --atualizar-baseline` e explique a variação no PR.
+  O job de avaliação do CI também usa o modelo real, com cache.
 - Decisões de arquitetura relevantes viram ADR em `docs/adr/`.
