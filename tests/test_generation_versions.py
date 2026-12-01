@@ -177,7 +177,9 @@ def test_api_health_reports_llm(client: TestClient) -> None:
 # --- índice ---------------------------------------------------------------------------------
 
 
-def test_reindex_swaps_atomically(tmp_path: Path, real_chunks: list[Chunk]) -> None:
+def test_reindex_swaps_atomically(
+    tmp_path: Path, real_chunks: list[Chunk], monkeypatch: pytest.MonkeyPatch
+) -> None:
     out = tmp_path / "index"
     build_index(real_chunks[:5], HashEmbedder(), out)
     build_index(real_chunks[:7], HashEmbedder(), out)
@@ -191,6 +193,18 @@ def test_reindex_swaps_atomically(tmp_path: Path, real_chunks: list[Chunk]) -> N
     with pytest.raises(RuntimeError):
         build_index(real_chunks[:3], Boom(), out)
     assert load_index(out).meta.trechos == 7
+
+    def fail_rename(self: Path, target: Path) -> Path:
+        if self.name.startswith(".index-") and not self.name.endswith("-old"):
+            raise OSError("disco cheio")
+        return original_rename(self, target)
+
+    original_rename = Path.rename
+    monkeypatch.setattr(Path, "rename", fail_rename)
+    with pytest.raises(OSError):
+        build_index(real_chunks[:3], HashEmbedder(), out)
+    monkeypatch.undo()
+    assert load_index(out).meta.trechos == 7
     assert sorted(p.name for p in tmp_path.iterdir()) == ["index"]
 
 
@@ -201,5 +215,5 @@ def test_check_fresh(tmp_path: Path, real_chunks: list[Chunk]) -> None:
     chunks_path.write_text("\n".join(c.model_dump_json() for c in real_chunks[:3]))
     check_fresh(load_index(out), chunks_path)
     chunks_path.write_text("\n".join(c.model_dump_json() for c in real_chunks[:4]))
-    with pytest.raises(RuntimeError, match="make index"):
+    with pytest.raises(RuntimeError, match="make ingest index"):
         check_fresh(load_index(out), chunks_path)

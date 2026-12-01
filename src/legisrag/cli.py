@@ -25,6 +25,11 @@ app = typer.Typer(
 DATA_SOURCES = config.PROJECT_ROOT / "DATA_SOURCES.md"
 
 
+@app.callback()
+def _startup() -> None:
+    config.load_dotenv()
+
+
 @app.command()
 def collect() -> None:
     """Baixa novamente as leis do Planalto e atualiza data/raw/manifest.json."""

@@ -20,7 +20,7 @@ ingest: ## Limpa e divide as leis versionadas em data/raw (sem rede)
 sources: ## Regenera DATA_SOURCES.md a partir do manifesto
 	$(UV) run legisrag sources
 
-index: ## Cria o índice híbrido (baixa o modelo de embeddings na 1ª vez)
+index: ingest ## Cria o índice híbrido (roda a ingestão antes; baixa o modelo na 1ª vez)
 	$(UV) run legisrag index
 
 ask: ## Pergunta pela linha de comando: make ask Q="o que é dado sensível?"

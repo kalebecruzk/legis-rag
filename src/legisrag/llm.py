@@ -132,8 +132,11 @@ def make_llm(env: dict[str, str] | None = None) -> LLM | None:
     if not model:
         raise LLMConfigError("Defina LEGISRAG_LLM_MODEL para usar um provedor de LLM.")
     if provider == "openai":
-        key = env.get("LEGISRAG_LLM_API_KEY") or env.get("OPENAI_API_KEY")
         base = env.get("LEGISRAG_LLM_BASE_URL") or "https://api.openai.com/v1"
+        # OPENAI_API_KEY só vale para a própria OpenAI: nunca é enviada a outro servidor.
+        key = env.get("LEGISRAG_LLM_API_KEY") or (
+            env.get("OPENAI_API_KEY") if "api.openai.com" in base else None
+        )
         if not key and "api.openai.com" in base:
             raise LLMConfigError("Defina LEGISRAG_LLM_API_KEY (ou OPENAI_API_KEY).")
         return OpenAICompatibleLLM(model=model, api_key=key, base_url=base)

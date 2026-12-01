@@ -10,10 +10,18 @@ from legisrag.models import Chunk
 from legisrag.prompting import SEM_BASE_TOKEN
 
 _CITE = re.compile(r"\[(\d{1,2})\]")
-_URL = re.compile(r"https?://[^\s\])>\"']+", re.I)
-_ART_REF = re.compile(r"\bart(?:igo)?s?\.?\s*(\d{1,3})", re.I)
-# Números que seguem "art."/"arts." numa lista: "arts. 10 e 11", "arts. 5º, 170".
-_ART_LIST = re.compile(r"\barts?\.?\s*((?:\d{1,3}\D{0,12}){1,6})", re.I)
+# "art. 55-A", "arts. 10 e 11", "artigos 5º, 170": captura a lista inteira de números.
+_ART_LIST = re.compile(
+    r"\bart(?:igo)?s?\.?\s*((?:\d{1,3}\s*[º°o]?(?:-[A-Z])?(?:\s*(?:,|e|ou)\s*(?=\d))?)+)", re.I
+)
+_ART_NUM = re.compile(r"(\d{1,3})\s*[º°o]?(-[A-Z])?", re.I)
+# Qualquer coisa com cara de endereço: esquema, "www." ou domínio com TLD comum.
+_URL = re.compile(
+    r"(?:[a-z][a-z0-9+.-]*://|www\.)[^\s\])>\"']+|"
+    r"\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|br|info|xyz|me|ly|co|app|site)\b[^\s\])>\"']*",
+    re.I,
+)
+_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÀ-Ú\"“(])")
 MAX_CHARS = 4000
 
 
@@ -25,11 +33,19 @@ class GuardResult:
     recusa_do_modelo: bool = False
 
 
+def _article_refs(texto: str) -> set[str]:
+    """Normaliza menções a artigos: "arts. 55-A e 56" -> {"55-A", "56"}."""
+    refs: set[str] = set()
+    for match in _ART_LIST.finditer(texto):
+        for num, suffix in _ART_NUM.findall(match.group(1)):
+            refs.add(f"{int(num)}{suffix.upper()}")
+    return refs
+
+
 def _allowed_articles(trechos: Sequence[Chunk]) -> set[str]:
-    allowed = {c.artigo.split("-")[0] for c in trechos}
+    allowed = {c.artigo for c in trechos}
     for chunk in trechos:
-        for match in _ART_LIST.finditer(chunk.texto):
-            allowed.update(re.findall(r"\d{1,3}", match.group(1)))
+        allowed |= _article_refs(chunk.texto)
     return allowed
 
 
@@ -43,21 +59,23 @@ def validate_answer(resposta: str, trechos: Sequence[Chunk]) -> GuardResult:  # 
     citados = sorted({int(n) for n in _CITE.findall(texto)})
     if not citados:
         return GuardResult(False, "a resposta não cita nenhum trecho")
+    sem_citacao = [f for f in _SENTENCE.split(texto) if f.strip() and not _CITE.search(f)]
+    if sem_citacao:
+        return GuardResult(False, "há frase sem citação de trecho", citados)
     fora = [n for n in citados if not 1 <= n <= len(trechos)]
     if fora:
         return GuardResult(False, f"a resposta cita trechos inexistentes: {fora}", citados)
 
     urls_permitidas = {c.url for c in trechos} | {c.url.split("#")[0] for c in trechos}
     for url in _URL.findall(texto):
-        if url.rstrip(".,;") not in urls_permitidas:
+        if url.rstrip(".,;:") not in urls_permitidas:
             return GuardResult(
                 False, "a resposta contém link que não é das fontes oficiais", citados
             )
 
-    permitidos = _allowed_articles(trechos)
-    for numero in _ART_REF.findall(texto):
-        if numero not in permitidos:
-            return GuardResult(
-                False, f"a resposta menciona o art. {numero}, ausente dos trechos", citados
-            )
+    ausentes = sorted(_article_refs(texto) - _allowed_articles(trechos))
+    if ausentes:
+        return GuardResult(
+            False, f"a resposta menciona o art. {ausentes[0]}, ausente dos trechos", citados
+        )
     return GuardResult(True, "resposta sustentada pelos trechos citados", citados)

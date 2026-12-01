@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from enum import StrEnum
 
 from pydantic import BaseModel, Field
@@ -202,7 +203,11 @@ def configured_llm() -> tuple[LLM | None, str | None]:
 def build_service() -> AnswerService:  # pragma: no cover - carrega modelo real
     index = load_index(config.index_dir())
     check_fresh(index, config.processed_dir() / "chunks.jsonl")
-    embedder = make_embedder()
+    # Sem LEGISRAG_EMBEDDING_MODEL, usa o modelo do índice; se definido e diferente, o
+    # HybridRetriever recusa o índice com uma mensagem clara.
+    embedder = make_embedder(
+        os.environ.get("LEGISRAG_EMBEDDING_MODEL") or index.meta.embedding_model
+    )
     llm, aviso = configured_llm()
     return AnswerService(
         HybridRetriever(index, embedder, make_reranker()),

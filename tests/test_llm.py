@@ -125,9 +125,11 @@ def test_make_llm_from_env() -> None:
             "LEGISRAG_LLM_PROVIDER": "openai",
             "LEGISRAG_LLM_MODEL": "m",
             "LEGISRAG_LLM_BASE_URL": "http://localhost:11434/v1",
+            "OPENAI_API_KEY": "chave-da-openai",
         }
     )
     assert isinstance(ollama, OpenAICompatibleLLM)
+    assert ollama.api_key is None  # a chave da OpenAI nunca vai para outro servidor
     anthropic = make_llm(
         {"LEGISRAG_LLM_PROVIDER": "anthropic", "LEGISRAG_LLM_MODEL": "m", "ANTHROPIC_API_KEY": "k"}
     )

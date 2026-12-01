@@ -56,7 +56,12 @@ def build_index(chunks: list[Chunk], embedder: Embedder, out_dir: Path) -> Index
         shutil.rmtree(old, ignore_errors=True)
         if out_dir.exists():
             out_dir.rename(old)
-        tmp.rename(out_dir)
+        try:
+            tmp.rename(out_dir)
+        except BaseException:
+            if old.exists() and not out_dir.exists():
+                old.rename(out_dir)
+            raise
         shutil.rmtree(old, ignore_errors=True)
     except BaseException:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -102,7 +107,9 @@ class LoadedIndex:
 def check_fresh(index: LoadedIndex, chunks_path: Path) -> None:
     """Falha se o corpus processado mudou depois da indexação (evita citar redação antiga)."""
     if chunks_path.exists() and corpus_hash(load_chunks(chunks_path)) != index.meta.corpus_sha256:
-        raise RuntimeError("Índice desatualizado em relação a data/processed: rode `make index`.")
+        raise RuntimeError(
+            "Índice desatualizado em relação a data/processed: rode `make ingest index`."
+        )
 
 
 def load_index(index_dir: Path) -> LoadedIndex:
