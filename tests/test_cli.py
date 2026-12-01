@@ -8,7 +8,9 @@ import pytest
 from typer.testing import CliRunner
 
 from legisrag import cli
+from legisrag import ingest as ingest_mod
 from legisrag.collect import Manifest, ManifestEntry
+from legisrag.verify import Divergencia
 from tests.conftest import RAW_DIR
 
 runner = CliRunner()
@@ -37,6 +39,18 @@ def test_ingest_fails_on_tampered_raw(data_dir: Path) -> None:
     result = runner.invoke(cli.app, ["ingest"])
     assert result.exit_code != 0
     assert "sha256" in str(result.exception)
+
+
+def test_ingest_does_not_write_when_source_diverges(
+    data_dir: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        ingest_mod, "verify_law", lambda lei, raw: [Divergencia(lei.sigla, "Art. 1º", "x")]
+    )
+    result = runner.invoke(cli.app, ["ingest"])
+    assert result.exit_code == 1
+    assert "trecho ausente da fonte" in result.output
+    assert not (data_dir / "processed").exists()
 
 
 def test_sources_generate_and_check(data_dir: Path) -> None:

@@ -39,6 +39,10 @@ def ingest(raw_dir: Path, out_dir: Path) -> IngestResult:
         divergencias.extend(verify_law(lei, (raw_dir / law.raw_filename).read_bytes()))
         chunks.extend(chunk_law(lei))
 
+    if divergencias:
+        # Mantém os últimos arquivos aprovados; as divergências voltam para diagnóstico.
+        return IngestResult(leis=leis, chunks=chunks, divergencias=divergencias)
+
     out_dir.mkdir(parents=True, exist_ok=True)
     for lei in leis.values():
         (out_dir / f"{lei.id}.json").write_text(lei.model_dump_json(indent=1), encoding="utf-8")
