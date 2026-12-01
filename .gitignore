@@ -182,3 +182,4 @@ cython_debug/
 # Dados gerados
 data/processed/
 data/index/
+data/models/
