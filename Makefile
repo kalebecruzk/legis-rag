@@ -1,0 +1,44 @@
+.DEFAULT_GOAL := help
+UV ?= uv
+
+.PHONY: help setup collect ingest sources index eval serve test lint typecheck check
+
+help: ## Lista os comandos
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  make %-10s %s\n", $$1, $$2}'
+
+setup: ## Instala dependências e hooks de pre-commit
+	$(UV) sync --frozen
+	$(UV) run pre-commit install
+
+collect: ## Baixa de novo as leis do Planalto (rede) e atualiza o manifesto
+	$(UV) run legisrag collect
+	$(UV) run legisrag sources
+
+ingest: ## Limpa e divide as leis versionadas em data/raw (sem rede)
+	$(UV) run legisrag ingest
+
+sources: ## Regenera DATA_SOURCES.md a partir do manifesto
+	$(UV) run legisrag sources
+
+index: ## Indexação híbrida (marco 2)
+	@echo "Indexação chega no marco 2." && exit 1
+
+eval: ## Avaliação automatizada (marco 4)
+	@echo "Avaliação chega no marco 4." && exit 1
+
+serve: ## API e interface (marcos 2 e 5)
+	@echo "API e interface chegam nos marcos 2 e 5." && exit 1
+
+test: ## Testes com cobertura (sem rede, sem chave)
+	$(UV) run pytest --cov --cov-report=term-missing
+
+lint: ## Ruff (lint e formatação)
+	$(UV) run ruff check .
+	$(UV) run ruff format --check .
+
+typecheck: ## mypy strict
+	$(UV) run mypy
+
+check: lint typecheck test ## Tudo que o CI roda
+	$(UV) run legisrag ingest
+	$(UV) run legisrag sources --check
