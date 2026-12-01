@@ -88,3 +88,21 @@ def test_manifest_get_unknown() -> None:
 def test_committed_snapshots_match_manifest() -> None:
     raw = Path(__file__).resolve().parents[1] / "data" / "raw"
     assert check_integrity(raw, load_manifest(raw / "manifest.json")) == []
+
+
+def test_partial_failure_keeps_previous_snapshots(tmp_path: Path, mini_raw: bytes) -> None:
+    ok = httpx.MockTransport(lambda r: httpx.Response(200, content=mini_raw))
+    manifest = collect(tmp_path, [MINI], client=_client(ok), now=WHEN)
+    other = MINI.__class__(
+        id="outra", sigla="OUTRA", nome="n", titulo_oficial="t", url="https://x/y.htm"
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "x":
+            return httpx.Response(503)
+        return httpx.Response(200, content=mini_raw + b"<p>Art. 99. Novo.</p>")
+
+    with pytest.raises(RuntimeError):
+        collect(tmp_path, [MINI, other], client=_client(httpx.MockTransport(handler)), backoff=0)
+    assert (tmp_path / "mini.html").read_bytes() == mini_raw
+    assert load_manifest(tmp_path / "manifest.json") == manifest

@@ -99,16 +99,20 @@ def collect(
     dest.mkdir(parents=True, exist_ok=True)
     own_client = client is None
     http = client or make_client()
-    entries: list[ManifestEntry] = []
+    downloaded: list[tuple[LawSource, bytes, str]] = []
     try:
+        # Baixa tudo antes de gravar: uma falha no meio não deixa snapshots e manifesto
+        # dessincronizados.
         for source in sources:
             response = fetch(source, http, backoff=backoff)
-            raw = response.content
-            (dest / source.raw_filename).write_bytes(raw)
-            entries.append(build_entry(source, raw, str(response.url), now or datetime.now(UTC)))
+            downloaded.append((source, response.content, str(response.url)))
     finally:
         if own_client:
             http.close()
+    when = now or datetime.now(UTC)
+    entries = [build_entry(source, raw, url, when) for source, raw, url in downloaded]
+    for source, raw, _ in downloaded:
+        (dest / source.raw_filename).write_bytes(raw)
     manifest = Manifest(leis=entries)
     write_manifest(manifest, dest / "manifest.json")
     return manifest
