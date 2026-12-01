@@ -14,6 +14,10 @@ Não abra issue pública para falhas de segurança. Resposta inicial em até 7 d
 
 ## Práticas adotadas
 
+Modelo de ameaças com mitigação e teste de cada item: [docs/ameacas.md](docs/ameacas.md).
+
+- **Prompt injection**: trechos recuperados entram como dado delimitado e escapado; a resposta do
+  LLM só é aceita com citações válidas, sem links externos e sem artigos fora dos trechos.
 - **Segredos**: nunca no código nem no git. Chaves entram só por variável de ambiente ou
   secret do GitHub Actions. `gitleaks` roda no pre-commit e no CI (histórico completo).
 - **Integridade do corpus**: o HTML oficial fica em `data/raw/` com sha256 no manifesto.
