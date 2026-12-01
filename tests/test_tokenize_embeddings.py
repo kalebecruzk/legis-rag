@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import math
+import os
+from pathlib import Path
 
 import pytest
 
+from legisrag.config import load_dotenv
 from legisrag.embeddings import HashEmbedder, make_embedder
 from legisrag.tokenize import tokenize
 
@@ -30,3 +33,21 @@ def test_make_embedder_hash(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LEGISRAG_EMBEDDING_MODEL", "hash")
     assert make_embedder().name == "hash-256"
     assert make_embedder("hash-256").dim == 256
+
+
+def test_load_dotenv(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    env = tmp_path / ".env"
+    env.write_text(
+        "# comentário\nexport LEGISRAG_T1='a b'\nLEGISRAG_T2=x  # nota\nLEGISRAG_T3=\nlixo\n"
+        "LEGISRAG_T4=do_arquivo\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("LEGISRAG_T4", "do_ambiente")
+    for k in ("LEGISRAG_T1", "LEGISRAG_T2", "LEGISRAG_T3"):
+        monkeypatch.delenv(k, raising=False)
+    load_dotenv(env)
+    assert os.environ["LEGISRAG_T1"] == "a b"
+    assert os.environ["LEGISRAG_T2"] == "x"
+    assert "LEGISRAG_T3" not in os.environ
+    assert os.environ["LEGISRAG_T4"] == "do_ambiente"
+    load_dotenv(tmp_path / "nao_existe")

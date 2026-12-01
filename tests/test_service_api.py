@@ -10,16 +10,16 @@ from legisrag.api import create_app
 from legisrag.embeddings import HashEmbedder
 from legisrag.index import load_index
 from legisrag.retrieval import HybridRetriever
-from legisrag.service import AVISO, SEM_BASE, Modo, RetrievalService, Status
+from legisrag.service import AVISO, SEM_BASE, AnswerService, Modo, Status
 
 
 @pytest.fixture(scope="module")
-def service(hash_index: Path) -> RetrievalService:
+def service(hash_index: Path) -> AnswerService:
     retriever = HybridRetriever(load_index(hash_index), HashEmbedder(), min_similarity=0.2)
-    return RetrievalService(retriever, k=3)
+    return AnswerService(retriever, k=3)
 
 
-def test_ask_returns_citations_with_disclaimer(service: RetrievalService) -> None:
+def test_ask_returns_citations_with_disclaimer(service: AnswerService) -> None:
     resposta = service.ask("neutralidade de rede")
     assert resposta.status is Status.OK
     assert resposta.modo is Modo.SOMENTE_RECUPERACAO
@@ -32,7 +32,7 @@ def test_ask_returns_citations_with_disclaimer(service: RetrievalService) -> Non
     assert "melhor_similaridade" in resposta.diagnostico
 
 
-def test_ask_refuses_out_of_scope(service: RetrievalService) -> None:
+def test_ask_refuses_out_of_scope(service: AnswerService) -> None:
     resposta = service.ask("alíquota icms paulo")
     assert resposta.status is Status.SEM_BASE_LEGAL
     assert resposta.mensagem == SEM_BASE
@@ -41,7 +41,7 @@ def test_ask_refuses_out_of_scope(service: RetrievalService) -> None:
 
 
 @pytest.fixture(scope="module")
-def client(service: RetrievalService) -> Iterator[TestClient]:
+def client(service: AnswerService) -> Iterator[TestClient]:
     with TestClient(create_app(lambda: service)) as c:
         yield c
 

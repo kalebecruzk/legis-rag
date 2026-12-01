@@ -9,8 +9,8 @@ responder quando não encontra base legal.
 | Marco | Escopo | Status |
 |---|---|---|
 | 1 | Fundação e corpus estruturado | concluído |
-| 2 | Indexação, busca híbrida e modo somente recuperação | em revisão |
-| 3 | Geração com citações, segurança e comparação de versões | planejado |
+| 2 | Indexação, busca híbrida e modo somente recuperação | concluído |
+| 3 | Geração com citações, segurança e comparação de versões | em revisão |
 | 4 | Avaliação automatizada | planejado |
 | 5 | Interface, publicação e README | planejado |
 
@@ -28,6 +28,30 @@ make test
 Sem chave de LLM, o sistema roda em **modo somente recuperação**: mostra os dispositivos
 encontrados, com citação ("CDC, art. 49, caput") e link para a âncora no Planalto, e recusa
 quando não encontra base legal.
+
+## Com um LLM (opcional)
+
+Copie `.env.example` para `.env` (fora do git) ou exporte as variáveis:
+
+```bash
+export LEGISRAG_LLM_PROVIDER=openai   # ou anthropic; "openai" cobre Groq, OpenRouter e Ollama
+export LEGISRAG_LLM_MODEL=<modelo>
+export LEGISRAG_LLM_API_KEY=<sua chave>
+```
+
+A resposta gerada só é exibida se cada frase citar um dos dispositivos recuperados (`[n]`),
+sem links externos nem artigos fora dos trechos; caso contrário, o sistema recusa.
+Detalhes em [docs/adr/0007](docs/adr/0007-llm-plugavel-e-defesas.md) e no
+[modelo de ameaças](docs/ameacas.md).
+
+## Comparação de versões
+
+```bash
+uv run legisrag versoes lgpd 5    # ou GET /versoes/lgpd/5 na API
+```
+
+Mostra os dispositivos alterados, a nota do Planalto ("Redação dada pela Lei nº …") e a
+redação anterior, sempre transcrita do texto riscado da página oficial, com diff palavra a palavra.
 
 `make ingest` gera `data/processed/<lei>.json` e `data/processed/chunks.jsonl` e falha se
 algum texto extraído não existir literalmente na página oficial coletada.

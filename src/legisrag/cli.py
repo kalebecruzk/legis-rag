@@ -15,13 +15,19 @@ from legisrag.embeddings import make_embedder
 from legisrag.index import build_index, load_chunks
 from legisrag.ingest import ingest as run_ingest
 from legisrag.ingest import parse_all
-from legisrag.service import RetrievalService, Status, build_service
+from legisrag.service import AnswerService, Status, build_service
+from legisrag.versions import article_history, load_leis
 
 app = typer.Typer(
     help="LegisRAG: legislação brasileira com citação do artigo exato.", no_args_is_help=True
 )
 
 DATA_SOURCES = config.PROJECT_ROOT / "DATA_SOURCES.md"
+
+
+@app.callback()
+def _startup() -> None:
+    config.load_dotenv()
 
 
 @app.command()
@@ -97,13 +103,15 @@ def index(
     typer.echo(f"Índice criado: {meta.trechos} trechos, embeddings {meta.embedding_model}.")
 
 
-def _print_resposta(svc: RetrievalService, pergunta: str, k: int) -> None:
+def _print_resposta(svc: AnswerService, pergunta: str, k: int) -> None:
     resposta = svc.ask(pergunta, k)
     typer.echo(resposta.mensagem)
+    if resposta.resposta:
+        typer.echo(f"\n{resposta.resposta}")
     if resposta.status is Status.OK:
         for c in resposta.citacoes:
             alterado = " [alterado]" if c.alterado else ""
-            typer.echo(f"\n- {c.citacao}{alterado} ({c.url})\n  {c.texto[:400]}")
+            typer.echo(f"\n[{c.numero}] {c.citacao}{alterado} ({c.url})\n  {c.texto}")
     typer.echo(f"\n{resposta.aviso}")
 
 
@@ -114,6 +122,35 @@ def ask(
 ) -> None:
     """Responde a uma pergunta citando os dispositivos legais (modo somente recuperação)."""
     _print_resposta(build_service(), pergunta, k)
+
+
+@app.command()
+def versoes(
+    lei: Annotated[str, typer.Argument(help="lgpd, mci ou cdc")],
+    artigo: Annotated[str, typer.Argument(help="Número do artigo, ex.: 5 ou 55-A")],
+) -> None:
+    """Mostra o que foi alterado no artigo, com a redação anterior riscada no Planalto."""
+    leis = load_leis(config.processed_dir())
+    if lei.lower() not in leis:
+        typer.echo("Lei não encontrada: rode `make ingest` e use lgpd, mci ou cdc.", err=True)
+        raise typer.Exit(code=1)
+    try:
+        hist = article_history(leis[lei.lower()], artigo)
+    except KeyError as exc:
+        typer.echo(str(exc).strip("'\""), err=True)
+        raise typer.Exit(code=1) from exc
+    if not hist.dispositivos:
+        typer.echo(f"{hist.lei}, {hist.artigo}: sem alterações registradas pelo Planalto.")
+        return
+    typer.echo(f"{hist.lei}, {hist.artigo}: {len(hist.dispositivos)} dispositivo(s) alterado(s)")
+    for d in hist.dispositivos:
+        notas = "; ".join(a.texto for a in d.anotacoes) or "sem nota"
+        typer.echo(f"\n- {d.citacao} [{d.situacao.value}] ({notas})")
+        if d.texto_atual:
+            typer.echo(f"  Atual: {d.texto_atual}")
+        for i, r in enumerate(d.redacoes_anteriores, start=1):
+            typer.echo(f"  Anterior {i}: {r.texto}")
+    typer.echo(f"\n{hist.fonte}")
 
 
 @app.command()

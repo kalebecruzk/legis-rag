@@ -40,3 +40,18 @@ def env_float(name: str, default: float) -> float:
 
 def env_str(name: str, default: str) -> str:
     return os.environ.get(name) or default
+
+
+def load_dotenv(path: Path | None = None) -> None:
+    """Carrega KEY=VALOR de um .env sem sobrescrever variáveis já definidas no ambiente."""
+    path = path or PROJECT_ROOT / ".env"
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.removeprefix("export ").partition("=")
+        value = value.split(" #", 1)[0].strip().strip("'\"")
+        if key.strip() and value:
+            os.environ.setdefault(key.strip(), value)
