@@ -1,0 +1,53 @@
+# Fidelidade com LLM-juiz. Só roda manualmente (workflow_dispatch), nunca em cron,
+# e só quando a variável de repositório LEGISRAG_JUIZ_ATIVO for "true" (depois de
+# cadastrar a chave no secret LEGISRAG_LLM_API_KEY). Não grava nada no repositório.
+name: Avaliação com LLM-juiz
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  juiz:
+    name: Fidelidade (LLM-juiz)
+    if: vars.LEGISRAG_JUIZ_ATIVO == 'true'
+    runs-on: ubuntu-latest
+    env:
+      LEGISRAG_MODEL_CACHE: ${{ github.workspace }}/.cache/models
+      LEGISRAG_LLM_PROVIDER: ${{ vars.LEGISRAG_LLM_PROVIDER }}
+      LEGISRAG_LLM_MODEL: ${{ vars.LEGISRAG_LLM_MODEL }}
+      LEGISRAG_LLM_BASE_URL: ${{ vars.LEGISRAG_LLM_BASE_URL }}
+      LEGISRAG_LLM_API_KEY: ${{ secrets.LEGISRAG_LLM_API_KEY }}
+      LEGISRAG_JUIZ_PROVIDER: ${{ vars.LEGISRAG_JUIZ_PROVIDER }}
+      LEGISRAG_JUIZ_MODEL: ${{ vars.LEGISRAG_JUIZ_MODEL }}
+      LEGISRAG_JUIZ_BASE_URL: ${{ vars.LEGISRAG_JUIZ_BASE_URL }}
+      LEGISRAG_JUIZ_API_KEY: ${{ secrets.LEGISRAG_JUIZ_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Cache do modelo de embeddings
+        uses: actions/cache@v4
+        with:
+          path: .cache/models
+          key: models-multilingual-e5-small-v1
+      - run: uv run legisrag index
+      - name: Avaliação com geração e juiz
+        run: uv run legisrag eval --juiz
+      - name: Relatório no resumo do job
+        if: always()
+        run: |
+          if [ -f eval/relatorios/ultimo.md ]; then
+            cat eval/relatorios/ultimo.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Relatório como artefato
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-avaliacao-juiz
+          path: eval/relatorios/
+          if-no-files-found: ignore
