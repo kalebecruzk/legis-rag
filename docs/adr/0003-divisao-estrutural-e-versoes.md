@@ -11,9 +11,15 @@ Planalto publica o texto atualizado mantendo as redações anteriores riscadas, 
 
 ## Decisão
 
-- Cada `<p>` do HTML vira um bloco; trechos dentro de `<strike>`, `<s>`, `<del>` ou com
+- O HTML é lido de forma linear: cada `<p>` vira um bloco (um `<br>` também separa quando a
+  linha seguinte começa outro dispositivo); trechos dentro de `<strike>`, `<s>`, `<del>` ou com
   `text-decoration: line-through` são marcados como riscados. Um bloco com pelo menos 60%
-  do texto riscado é tratado como redação anterior.
+  do texto riscado, ou cujo texto não riscado é só nota editorial, é redação anterior.
+- Cabeçalhos riscados não alteram a hierarquia. Texto em `<blockquote>` (dispositivos de
+  outra lei transcritos por artigos que a alteram) fica no dispositivo que o introduz.
+- Quando o texto de uma nota diverge do link (ex.: "Lei nº 15.452" apontando para
+  `L15352.htm`), a nota é exibida como está e a divergência fica registrada em
+  `DATA_SOURCES.md`; a versão usa a norma do link.
 - O parser monta a árvore artigo > caput/parágrafo > inciso > alínea > item, guardando título,
   capítulo e seção, a âncora HTML do Planalto e as notas editoriais (separadas do corpo só
   quando estão no fim, para que o corpo continue sendo um trecho contíguo da fonte).

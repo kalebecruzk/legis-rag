@@ -34,11 +34,14 @@ def render(manifest: Manifest, leis: dict[str, Lei]) -> str:
         lei = leis[entry.id]
         normas = "; ".join(n.norma for n in lei.normas_alteradoras) or "nenhuma"
         vigentes = sum(1 for a in lei.artigos if a.situacao == "vigente")
+        problemas = "".join(f"  - {p}\n" for p in lei.inconsistencias_fonte)
+        if problemas:
+            problemas = "- Inconsistências na fonte (consideramos a norma do link):\n" + problemas
         details.append(
             f"### {entry.sigla} - {lei.nome}\n\n"
             f"- Arquivo: `data/raw/{entry.id}.html` "
             f"({entry.bytes} bytes, sha256 `{entry.sha256}`)\n"
             f"- Artigos extraídos: {len(lei.artigos)} ({vigentes} vigentes)\n"
-            f"- Normas alteradoras citadas no texto: {normas}\n"
+            f"- Normas alteradoras citadas no texto: {normas}\n" + problemas
         )
     return HEADER + "\n".join(rows) + "\n\n## Detalhes\n\n" + "\n".join(details)

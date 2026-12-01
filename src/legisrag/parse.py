@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from legisrag.annotations import classify, parse_norma, split_annotations
+from legisrag.annotations import classify, make_anotacao, split_annotations
 from legisrag.html_blocks import Block, extract_blocks
 from legisrag.models import (
     Anotacao,
@@ -154,10 +154,7 @@ class LawParser:
         rest = body[label_len:].strip(" .-–—")
         if REVOGADO_RE.match(rest):
             inner = rest.strip("() .")
-            norma, ano = parse_norma(inner)
-            anotacoes.append(
-                Anotacao(tipo=TipoAnotacao.REVOGADO, texto=inner, norma=norma, ano=ano)
-            )
+            anotacoes.append(make_anotacao(TipoAnotacao.REVOGADO, inner))
         return Dispositivo(
             tipo=tipo,
             rotulo=rotulo,
@@ -190,6 +187,10 @@ class LawParser:
     def _heading(self, block: Block) -> bool:
         text, _ = split_annotations(block.text)
         level = _heading_level(text)
+        if level is not None and block.centered and block.is_struck:
+            # Cabeçalho riscado (ex.: seção criada por MP rejeitada) não altera a hierarquia.
+            self.pending_heading = None
+            return True
         if level is not None and block.centered:
             self.headings[level] = text
             for i in range(level + 1, len(self.headings)):
@@ -206,7 +207,9 @@ class LawParser:
         return False
 
     def _current(self, block: Block) -> None:
-        unit = classify_block(block.text)
+        # Texto entre aspas em <blockquote> (ex.: dispositivo de outra lei sendo alterado)
+        # pertence ao dispositivo que o introduz; nunca vira dispositivo desta lei.
+        unit = None if block.quoted else classify_block(block.text)
         if unit is None:
             if block.centered:
                 return
@@ -258,7 +261,7 @@ class LawParser:
         return 0
 
     def _struck(self, block: Block) -> None:
-        unit = classify_block(block.text)
+        unit = None if block.quoted else classify_block(block.text)
         body, anotacoes = split_annotations(block.text, block.links)
         if unit is None:
             if self.last_history is not None and not block.centered:
@@ -346,6 +349,7 @@ class LawParser:
             if not self.feed(block):
                 break
         self._attach_history()
+        normas, inconsistencias = _altering_norms(self.artigos)
         return Lei(
             id=self.source.id,
             sigla=self.source.sigla,
@@ -353,7 +357,8 @@ class LawParser:
             titulo_oficial=self.source.titulo_oficial,
             url=self.source.url,
             artigos=sorted(self.artigos, key=_article_sort_key),
-            normas_alteradoras=_altering_norms(self.artigos),
+            normas_alteradoras=normas,
+            inconsistencias_fonte=inconsistencias,
         )
 
 
@@ -377,20 +382,33 @@ _ALTERING = {
 }
 
 
-def _altering_norms(artigos: list[Artigo]) -> list[NormaAlteradora]:
+def _altering_norms(artigos: list[Artigo]) -> tuple[list[NormaAlteradora], list[str]]:
+    """Normas alteradoras citadas nas notas; quando o texto da nota diverge do link, vale o link."""
     seen: dict[str, int] = {}
+    inconsistencias: list[str] = []
     for artigo in artigos:
         for d in artigo.dispositivos():
             notes = list(d.anotacoes)
             for v in d.versoes_anteriores:
                 notes.extend(v.anotacoes)
             for a in notes:
-                if a.tipo in _ALTERING and a.norma and a.ano:
-                    seen.setdefault(a.norma, a.ano)
-    return [
+                if a.tipo not in _ALTERING or not a.norma or not a.ano:
+                    continue
+                norma = a.norma
+                if a.norma_link and a.norma_link != a.norma:
+                    msg = (
+                        f'{artigo.rotulo}, {d.rotulo}: a nota diz "{a.texto}", '
+                        f"mas o link aponta para {a.norma_link} ({a.href})."
+                    )
+                    if msg not in inconsistencias:
+                        inconsistencias.append(msg)
+                    norma = a.norma_link
+                seen.setdefault(norma, a.ano)
+    normas = [
         NormaAlteradora(norma=n, ano=y)
         for n, y in sorted(seen.items(), key=lambda kv: (kv[1], _norm_number(kv[0])))
     ]
+    return normas, inconsistencias
 
 
 def _norm_number(norma: str) -> int:

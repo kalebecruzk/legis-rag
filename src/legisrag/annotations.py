@@ -6,11 +6,17 @@ import re
 
 from legisrag.models import Anotacao, TipoAnotacao
 
+# Notas podem nomear o dispositivo antes do verbo: "(Parágrafo acrescentado pela Lei ...)".
+_SUBJECT = r"^(?:(?:par[áa]grafo(?:\s+[úu]nico)?|inciso|al[íi]nea|artigo|item|caput)\s+)?"
+
 _KEYWORDS: tuple[tuple[re.Pattern[str], TipoAnotacao], ...] = (
-    (re.compile(r"^reda[çc][ãa]o dada", re.I), TipoAnotacao.REDACAO_DADA),
-    (re.compile(r"^(inclu[íi]d[oa]|acrescentad[oa]|acrescid[oa])", re.I), TipoAnotacao.INCLUIDO),
-    (re.compile(r"^(revogad[oa]|suprimid[oa])", re.I), TipoAnotacao.REVOGADO),
-    (re.compile(r"^renumerad[oa]", re.I), TipoAnotacao.RENUMERADO),
+    (re.compile(_SUBJECT + r"reda[çc][ãa]o dada", re.I), TipoAnotacao.REDACAO_DADA),
+    (
+        re.compile(_SUBJECT + r"(inclu[íi]d[oa]|acrescentad[oa]|acrescid[oa])", re.I),
+        TipoAnotacao.INCLUIDO,
+    ),
+    (re.compile(_SUBJECT + r"(revogad[oa]|suprimid[oa])", re.I), TipoAnotacao.REVOGADO),
+    (re.compile(_SUBJECT + r"renumerad[oa]", re.I), TipoAnotacao.RENUMERADO),
     (re.compile(r"^vide\b", re.I), TipoAnotacao.VIDE),
     (re.compile(r"^(vig[êe]ncia|produ[çc][ãa]o de efeitos?)", re.I), TipoAnotacao.VIGENCIA),
     (
@@ -24,7 +30,9 @@ _KEYWORDS: tuple[tuple[re.Pattern[str], TipoAnotacao], ...] = (
 )
 
 # Palavras que podem aparecer soltas (link sem parênteses) no fim de um dispositivo.
-_TRAILING_BARE = re.compile(r"\s*\b(Vig[êe]ncia|Regulamento|Produ[çc][ãa]o de efeitos?)\s*$", re.I)
+_TRAILING_BARE = re.compile(
+    r"(?:^|\s+)(Vig[êe]ncia|Regulamento|Produ[çc][ãa]o de efeitos?)\s*$", re.I
+)
 
 _NORMA = re.compile(
     r"((?:Lei Complementar|Lei|Medida Provis[óo]ria|Decreto-Lei|Decreto|Emenda Constitucional)"
@@ -58,6 +66,55 @@ def parse_norma(texto: str) -> tuple[str | None, int | None]:
     year_raw = match.group(4) or match.group(5)
     year = _expand_year(year_raw) if year_raw else None
     return f"{nome}, de {year}" if year else nome, year
+
+
+# Nome do arquivo da norma no link do Planalto: .../Lei/L15352.htm, .../Mpv/mpv1317.htm
+_HREF_NORMA = re.compile(r"/(?:(lcp)|(mpv)|(del)|l)(\d+)(?:compilado)?\.htm", re.I)
+
+
+def norma_from_href(href: str | None) -> tuple[str, str] | None:
+    """Tipo e número da norma para a qual o link aponta, ex.: ("Lei", "15.352")."""
+    if not href:
+        return None
+    match = _HREF_NORMA.search(href.split("#", 1)[0])
+    if not match:
+        return None
+    tipo = (
+        "Lei Complementar"
+        if match.group(1)
+        else "Medida Provisória"
+        if match.group(2)
+        else "Decreto-Lei"
+        if match.group(3)
+        else "Lei"
+    )
+    return tipo, f"{int(match.group(4)):,}".replace(",", ".")
+
+
+def make_anotacao(tipo: TipoAnotacao, inner: str, href: str | None = None) -> Anotacao:
+    norma, ano = parse_norma(inner)
+    norma_link = None
+    linked = norma_from_href(href)
+    if linked and norma:
+        norma_link = f"{linked[0]} nº {linked[1]}" + (f", de {ano}" if ano else "")
+    return Anotacao(tipo=tipo, texto=inner, norma=norma, ano=ano, href=href, norma_link=norma_link)
+
+
+def is_annotation_only(text: str) -> bool:
+    """True quando o texto é só uma sequência de notas, como "(Revogado pela ...) (Rejeitada)"."""
+    rest = text.strip()
+    if not rest:
+        return False
+    while rest:
+        bare = _TRAILING_BARE.search(rest)
+        if bare:
+            rest = rest[: bare.start()].rstrip(" .;,")
+            continue
+        group = _trailing_group(rest)
+        if group is None or classify(group[1]) is None:
+            return False
+        rest = rest[: group[0]].rstrip(" .;,")
+    return True
 
 
 def _trailing_group(text: str) -> tuple[int, str] | None:
@@ -101,9 +158,8 @@ def split_annotations(text: str, links: dict[str, str] | None = None) -> tuple[s
         prefix = body[:start].rstrip()
         if not _has_content(prefix):
             break
-        norma, ano = parse_norma(inner)
         href = links.get(f"({inner})") or links.get(inner)
-        found.append(Anotacao(tipo=tipo, texto=inner, norma=norma, ano=ano, href=href))
+        found.append(make_anotacao(tipo, inner, href))
         body = prefix
     found.reverse()
     return body.strip(), found

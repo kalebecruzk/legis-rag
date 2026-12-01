@@ -41,6 +41,8 @@ class Anotacao(BaseModel):
     norma: str | None = None
     ano: int | None = None
     href: str | None = None
+    norma_link: str | None = None
+    """Norma para a qual o link da nota aponta (pode divergir do texto por erro da fonte)."""
 
 
 class VersaoAnterior(BaseModel):
@@ -109,6 +111,7 @@ class Lei(BaseModel):
     url: str
     artigos: list[Artigo]
     normas_alteradoras: list[NormaAlteradora] = Field(default_factory=list)
+    inconsistencias_fonte: list[str] = Field(default_factory=list)
 
     def artigo(self, numero: str) -> Artigo:
         for artigo in self.artigos:

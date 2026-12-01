@@ -22,7 +22,9 @@ podem aparecer mesmo quando perderam a eficácia; o Planalto marca esses trechos
 
 - Arquivo: `data/raw/lgpd.html` (310252 bytes, sha256 `1dbef06710da3fd0e42400a3d5adf1bd58f4a4b6ac7e10f4ec317b3f18615400`)
 - Artigos extraídos: 80 (73 vigentes)
-- Normas alteradoras citadas no texto: Medida Provisória nº 869, de 2018; Lei nº 13.853, de 2019; Lei nº 14.010, de 2020; Medida Provisória nº 1.124, de 2022; Lei nº 14.460, de 2022; Medida Provisória nº 1.317, de 2025; Lei nº 15.352, de 2026; Lei nº 15.452, de 2026
+- Normas alteradoras citadas no texto: Medida Provisória nº 869, de 2018; Lei nº 13.853, de 2019; Lei nº 14.010, de 2020; Medida Provisória nº 1.124, de 2022; Lei nº 14.460, de 2022; Medida Provisória nº 1.317, de 2025; Lei nº 15.352, de 2026
+- Inconsistências na fonte (consideramos a norma do link):
+  - Art. 55-A, caput: a nota diz "Redação dada pela Lei nº 15.452, de 2026", mas o link aponta para Lei nº 15.352, de 2026 (https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2026/Lei/L15352.htm#art1).
 
 ### MCI - Marco Civil da Internet
 
@@ -33,5 +35,5 @@ podem aparecer mesmo quando perderam a eficácia; o Planalto marca esses trechos
 ### CDC - Código de Defesa do Consumidor
 
 - Arquivo: `data/raw/cdc.html` (207564 bytes, sha256 `10a270bc419f76f3d031fe2ed398941f8447d15ac2414a35a10221b88d71065d`)
-- Artigos extraídos: 130 (117 vigentes)
-- Normas alteradoras citadas no texto: Lei nº 8.884, de 1994; Lei nº 9.008, de 1995; Lei nº 9.870, de 1999; Lei nº 11.800, de 2008; Lei nº 11.989, de 2009; Lei nº 12.039, de 2009; Lei nº 12.741, de 2012; Lei nº 13.146, de 2015; Lei nº 13.425, de 2017; Lei nº 13.486, de 2017; Lei nº 14.181, de 2021; Medida Provisória nº 1.393, de 2026
+- Artigos extraídos: 130 (118 vigentes)
+- Normas alteradoras citadas no texto: Lei nº 8.656, de 1993; Lei nº 8.703, de 1993; Lei nº 8.884, de 1994; Lei nº 9.008, de 1995; Lei nº 9.870, de 1999; Lei nº 11.800, de 2008; Lei nº 11.989, de 2009; Lei nº 12.039, de 2009; Lei nº 12.741, de 2012; Lei nº 13.146, de 2015; Lei nº 13.425, de 2017; Lei nº 13.486, de 2017; Lei nº 14.181, de 2021; Medida Provisória nº 1.393, de 2026

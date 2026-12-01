@@ -80,3 +80,33 @@ def test_chunks_are_citable(real_leis: dict[str, Lei], law_id: str) -> None:
         assert chunk.url.startswith("https://www.planalto.gov.br/")
         assert chunk.texto.strip()
         assert len(chunk.texto) <= 2500
+
+
+def test_cdc_article_57_caput_and_paragraphs(real_leis: dict[str, Lei]) -> None:
+    art57 = real_leis["cdc"].artigo("57")
+    assert art57.situacao is Situacao.VIGENTE
+    assert art57.caput.texto.startswith("Art. 57. A pena de multa")
+    vigentes = [p.rotulo for p in art57.paragrafos if p.situacao is Situacao.VIGENTE]
+    assert vigentes == ["§ 1º", "§ 2º"]
+    assert not real_leis["cdc"].artigo("56").paragrafos[1:]
+    normas = [n.norma for n in real_leis["cdc"].normas_alteradoras]
+    assert "Lei nº 8.703, de 1993" in normas
+
+
+def test_amending_articles_do_not_import_other_laws_units(real_leis: dict[str, Lei]) -> None:
+    assert real_leis["cdc"].artigo("113").paragrafos == []
+    assert real_leis["lgpd"].artigo("60").caput.filhos == []
+
+
+def test_mci_struck_heading_and_history(real_leis: dict[str, Lei]) -> None:
+    mci = real_leis["mci"]
+    assert mci.artigo("7").estrutura == ["CAPÍTULO II DOS DIREITOS E GARANTIAS DOS USUÁRIOS"]
+    iii = next(i for i in mci.artigo("12").caput.filhos if i.rotulo == "III")
+    assert iii.versoes_anteriores
+    assert all("Rejeitada" not in p.texto for p in mci.artigo("11").paragrafos)
+
+
+def test_lgpd_source_typo_is_reported(real_leis: dict[str, Lei]) -> None:
+    lgpd = real_leis["lgpd"]
+    assert any("15.452" in i and "15.352" in i for i in lgpd.inconsistencias_fonte)
+    assert lgpd.normas_alteradoras[-1].norma == "Lei nº 15.352, de 2026"
