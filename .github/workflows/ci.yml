@@ -80,8 +80,8 @@ jobs:
         with:
           path: .cache/models
           key: models-multilingual-e5-small-v1
-      - name: Índice
-        run: uv run legisrag index
+      - name: Ingestão e índice
+        run: uv run legisrag ingest && uv run legisrag index
       - name: Avaliação comparada com eval/baseline.json
         run: uv run legisrag eval
       - name: Relatório no resumo do job
