@@ -108,3 +108,17 @@ jobs:
       - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  docker:
+    name: Imagem Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build -t legis-rag .
+      - name: Smoke test (interface e API)
+        run: |
+          docker run -d --name legis-rag -p 7860:7860 legis-rag
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:7860/health && break; sleep 2; done
+          curl -fs http://127.0.0.1:7860/ | grep -q LegisRAG
+          curl -fs "http://127.0.0.1:7860/search?q=dado%20pessoal%20sens%C3%ADvel" | grep -q "art. 5"
