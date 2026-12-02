@@ -17,8 +17,41 @@ definida em [config.toml](config.toml).
 - `esperados`: artigos no formato `lei:artigo` (`lgpd`, `mci`, `cdc`; ex.: `lgpd:55-J`). Um
   teste garante que cada artigo esperado existe no corpus vigente.
 - `revisao`: todas as perguntas foram rascunhadas pelo Devin e estão como
-  `pendente de revisão humana`. Ao revisar uma pergunta, troque o valor (ex.: `revisada por Kalebe`).
-  O relatório mostra quantas perguntas ainda estão pendentes.
+  `pendente de revisão humana`.
+
+## Revisão humana
+
+A revisão é feita em [docs/revisao-conjunto-ouro.csv](../docs/revisao-conjunto-ouro.csv), sem
+editar `ouro.jsonl`. Cada linha traz a pergunta, o tipo, os artigos esperados (lei, artigo,
+parágrafo; o rascunho espera sempre o artigo inteiro) e o link oficial do Planalto. Preencha a
+coluna `status`:
+
+| status | Efeito |
+|---|---|
+| vazio ou `pendente` | Avaliada; conta como pendente de revisão. |
+| `revisada` | Avaliada; conta como revisada por humano. |
+| `descartada` | Fica fora da avaliação e da calibração. |
+
+Outro valor faz a avaliação falhar com erro, para não passar despercebido. `make revisao`
+regenera o CSV (mantendo a coluna `status`), a partição e o quadro "Status da avaliação" do
+README. Rode-o depois de revisar e de qualquer mudança em `ouro.jsonl`; um teste falha se
+algum desses arquivos estiver desatualizado. Para corrigir uma pergunta ou os artigos
+esperados, edite `ouro.jsonl` no mesmo PR.
+
+O rascunho não tem perguntas do tipo "ambígua". Uma pergunta que você julgue ambígua pode ser
+marcada como `descartada`, ou reescrita em `ouro.jsonl`.
+
+## Partição calibração / relatório
+
+[particao.json](particao.json) divide o conjunto em dois subconjuntos fixos, sem sobreposição:
+metade de cada tipo para **calibração** e metade para **relatório**, sorteada com a semente
+`20261201` (`legisrag.revisao.SEMENTE`). A partição inclui as perguntas descartadas, para não
+mudar quando a revisão avança; elas só são filtradas na hora de avaliar.
+
+- `make calibrar` varre o limiar de recusa, com e sem reranker, **só na calibração** e grava
+  [docs/calibracao-recusa.md](../docs/calibracao-recusa.md).
+- `make eval` mostra as métricas do conjunto inteiro e de cada subconjunto. Para escolher uma
+  configuração sem viés, compare-as no subconjunto de relatório.
 
 ## Métricas
 
@@ -47,6 +80,7 @@ Localmente: `LEGISRAG_LLM_PROVIDER=... uv run legisrag eval --juiz`.
 
 ## Limitações conhecidas
 
-- As perguntas e os artigos esperados ainda não foram revisados por um humano.
+- As perguntas e os artigos esperados ainda não foram revisados por um humano (o quadro
+  "Status da avaliação" do README mostra o andamento).
 - O limiar de recusa tem margem pequena: o relatório mostra a menor similaridade no escopo
   e a maior fora do escopo, que hoje se sobrepõem.
