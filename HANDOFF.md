@@ -52,7 +52,7 @@ Varredura feita no fechamento, em todas as branches e no histórico completo:
   segredo encontrado.
 - Buscas por padrões de chave (OpenAI, Anthropic, Hugging Face, GitHub, AWS, Slack, chaves
   privadas), por arquivos `.env`, `.pem` e similares, e por CPF, CNPJ e telefone: nada encontrado.
-- Único dado pessoal: o e-mail do autor nos metadados de 31 commits, que é o normal no git.
+- Único dado pessoal: o e-mail do autor nos metadados de 36 commits (somando todas as branches), que é o normal no git.
   Para evitar isso daqui em diante, use o e-mail `noreply` do GitHub em `git config user.email`.
 
 ## Como continuar sem o Devin
