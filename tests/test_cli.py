@@ -110,18 +110,26 @@ def test_index_requires_chunks(data_dir: Path) -> None:
     assert "make ingest" in result.output
 
 
-def test_index_se_faltar_uses_configured_dir(
+def test_index_se_preciso_uses_configured_dir_and_rebuilds_stale(
     data_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     custom = tmp_path / "outro-indice"
     monkeypatch.setenv("LEGISRAG_INDEX_DIR", str(custom))
     (data_dir / "index").mkdir(parents=True, exist_ok=True)
     (data_dir / "index" / "meta.json").write_text("{}", encoding="utf-8")
-    first = runner.invoke(cli.app, ["index", "--model", "hash", "--se-faltar"])
+    first = runner.invoke(cli.app, ["index", "--model", "hash", "--se-preciso"])
     assert first.exit_code == 0, first.output
     assert "Índice criado" in first.output and (custom / "meta.json").exists()
-    again = runner.invoke(cli.app, ["index", "--model", "hash", "--se-faltar"])
-    assert again.exit_code == 0 and "já existe" in again.output
+    again = runner.invoke(cli.app, ["index", "--model", "hash", "--se-preciso"])
+    assert again.exit_code == 0 and "Índice atualizado" in again.output
+
+    meta = custom / "meta.json"
+    meta.write_text(
+        meta.read_text(encoding="utf-8").replace('"corpus_sha256": "', '"corpus_sha256": "x'),
+        encoding="utf-8",
+    )
+    stale = runner.invoke(cli.app, ["index", "--model", "hash", "--se-preciso"])
+    assert stale.exit_code == 0 and "Índice criado" in stale.output
 
 
 def test_index_and_ask(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
