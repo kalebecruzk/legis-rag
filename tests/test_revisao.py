@@ -112,6 +112,8 @@ def test_sweep_and_recommend() -> None:
     com = sweep(amostras, [0.855], 1.0, "rr")
     assert recommend([*linhas, *com], 0.855).reranker == SEM_RERANKER
     assert recommend(linhas, 0.855).limiar == 0.855
+    faixa = sweep([_amostra("a", "escopo", 0.86)], [0.80, 0.83, 0.86, 0.90], 1.0, "x")
+    assert recommend(faixa, 0.86).limiar == 0.83
 
 
 class FakeBuscador:
@@ -153,6 +155,7 @@ def test_calibrate_renders_table_recommendation_and_holdout() -> None:
     assert "## Recomendação" in md and "o padrão não foi alterado" in md
     assert "Conferência no subconjunto de relatório" in md
     assert md.count("| 0.855 | sem reranker |") == 1
+    assert "**Reranker (`rr`):**" in md and "Tempo médio por pergunta" in md
 
 
 def test_cli_revisao(

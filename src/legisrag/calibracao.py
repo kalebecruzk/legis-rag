@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol
@@ -95,13 +96,16 @@ def sweep(
 
 def recommend(linhas: Sequence[Linha], padrao: float) -> Linha:
     """Maior saldo (recusa correta − recusa indevida); empate: sem reranker, mais recall@5
-    efetivo e limiar mais próximo do padrão."""
+    efetivo e o limiar no centro da faixa empatada (mais margem dos dois lados)."""
+    melhor = max(li.saldo for li in linhas)
+    empatadas = [li for li in linhas if li.saldo == melhor]
+    centro = (min(li.limiar for li in empatadas) + max(li.limiar for li in empatadas)) / 2
     return max(
-        linhas,
+        empatadas,
         key=lambda li: (
-            li.saldo,
             li.reranker == SEM_RERANKER,
             li.recall_5_efetivo,
+            -abs(li.limiar - centro),
             -abs(li.limiar - padrao),
         ),
     )
@@ -132,8 +136,12 @@ def render(
     info: dict[str, str],
     padrao: float,
     validacao: Sequence[Linha],
+    tempos: Mapping[str, float] | None = None,
 ) -> str:
     rec = recommend(linhas, padrao)
+    empatadas = sorted(
+        {li.limiar for li in linhas if li.saldo == rec.saldo and li.reranker == rec.reranker}
+    )
     atual = [li for li in linhas if li.limiar == padrao and li.reranker == SEM_RERANKER]
     out = [
         "# Calibração do limiar de recusa",
@@ -163,9 +171,29 @@ def render(
         "",
         f"**Limiar {rec.limiar:.3f}, {rec.reranker}.** É a configuração com o maior saldo entre "
         f"recusa correta e recusa indevida ({_f(rec.recusa_correta)} − "
-        f"{_f(rec.recusa_indevida)} = {_f(rec.saldo)}). Em empate, preferimos não usar o "
-        "reranker (menos memória e latência), depois o maior recall@5 efetivo e o limiar mais "
-        "próximo do atual.",
+        f"{_f(rec.recusa_indevida)} = {_f(rec.saldo)}). Os limiares de {empatadas[0]:.3f} a "
+        f"{empatadas[-1]:.3f} empatam; escolhemos o centro da faixa, que deixa a mesma margem "
+        "para perguntas novas dos dois lados.",
+    ]
+    outros = [li for li in linhas if li.limiar == rec.limiar and li.reranker != rec.reranker]
+    for o in outros:
+        out += [
+            "",
+            f"**Reranker (`{o.reranker}`):** no mesmo limiar, melhora a ordenação (recall@1 "
+            f"{_f(rec.recall_1)} → {_f(o.recall_1)}, MRR {_f(rec.mrr)} → {_f(o.mrr)}, recall@5 "
+            f"{_f(rec.recall_5)} → {_f(o.recall_5)}), mas não muda a recusa.",
+        ]
+    if tempos:
+        partes = [f"{nome}: {seg:.2f} s" for nome, seg in tempos.items()]
+        out += [
+            "",
+            "Tempo médio por pergunta nesta máquina (CPU, sem GPU): " + "; ".join(partes) + ".",
+        ]
+    out += [
+        "",
+        "Cautela: o subconjunto de calibração é pequeno. Com poucas perguntas fora do escopo, "
+        "cada uma muda a recusa correta em um degrau grande; refaça a varredura "
+        "(`make calibrar`) depois da revisão humana do conjunto de ouro.",
     ]
     if atual:
         a = atual[0]
@@ -198,11 +226,13 @@ def calibrate(
     info: dict[str, str],
     limiares: Sequence[float] = LIMIARES,
 ) -> str:
-    linhas = [
-        linha
-        for nome, buscador in buscadores.items()
-        for linha in sweep(collect(buscador, calibracao), limiares, min_bm25, nome)
-    ]
+    linhas: list[Linha] = []
+    tempos: dict[str, float] = {}
+    for nome, buscador in buscadores.items():
+        inicio = time.perf_counter()
+        amostras = collect(buscador, calibracao)
+        tempos[nome] = (time.perf_counter() - inicio) / max(len(calibracao), 1)
+        linhas += sweep(amostras, limiares, min_bm25, nome)
     rec = recommend(linhas, padrao)
     conferir = dict.fromkeys([(SEM_RERANKER, padrao), (rec.reranker, rec.limiar)])
     validacao = [
@@ -210,4 +240,4 @@ def calibrate(
         for nome, limiar in conferir
         for linha in sweep(collect(buscadores[nome], relatorio), [limiar], min_bm25, nome)
     ]
-    return render(linhas, info, padrao, validacao)
+    return render(linhas, info, padrao, validacao, tempos)
