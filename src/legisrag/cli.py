@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 from typing import Annotated
@@ -9,11 +10,13 @@ from typing import Annotated
 import typer
 
 from legisrag import config
+from legisrag.calibracao import SEM_RERANKER, calibrate
 from legisrag.collect import collect as collect_sources
 from legisrag.collect import load_manifest, write_manifest
 from legisrag.datasources import render, sync_manifest
 from legisrag.embeddings import make_embedder
 from legisrag.evaluation import (
+    ItemOuro,
     compare,
     evaluate,
     load_baseline,
@@ -23,9 +26,27 @@ from legisrag.evaluation import (
     render_markdown,
     write_baseline,
 )
-from legisrag.index import IndexMeta, build_index, corpus_hash, load_chunks
+from legisrag.index import (
+    IndexMeta,
+    build_index,
+    check_fresh,
+    corpus_hash,
+    load_chunks,
+    load_index,
+)
 from legisrag.ingest import ingest as run_ingest
 from legisrag.ingest import parse_all
+from legisrag.retrieval import HybridRetriever, make_reranker
+from legisrag.revisao import (
+    load_review,
+    load_split,
+    load_status,
+    render_csv,
+    render_split,
+    render_status_block,
+    replace_status_block,
+    review_status,
+)
 from legisrag.service import AnswerService, Status, build_service
 from legisrag.versions import article_history, load_leis
 
@@ -35,6 +56,12 @@ app = typer.Typer(
 
 DATA_SOURCES = config.PROJECT_ROOT / "DATA_SOURCES.md"
 EVAL_DIR = config.PROJECT_ROOT / "eval"
+DOCS_DIR = config.PROJECT_ROOT / "docs"
+README = config.PROJECT_ROOT / "README.md"
+OURO = EVAL_DIR / "ouro.jsonl"
+PARTICAO = EVAL_DIR / "particao.json"
+REVISAO_CSV = DOCS_DIR / "revisao-conjunto-ouro.csv"
+RERANKER_PADRAO = "BAAI/bge-reranker-v2-m3-int8"
 
 
 @app.callback()
@@ -192,8 +219,14 @@ def serve(
 
 
 @app.command(name="eval")
-def eval_(
-    ouro: Annotated[Path, typer.Option(help="Conjunto de ouro (JSONL).")] = EVAL_DIR / "ouro.jsonl",
+def eval_(  # noqa: PLR0917 - opções da CLI
+    ouro: Annotated[Path, typer.Option(help="Conjunto de ouro (JSONL).")] = OURO,
+    revisao_csv: Annotated[
+        Path, typer.Option("--revisao", help="CSV de revisão humana (coluna status).")
+    ] = REVISAO_CSV,
+    particao: Annotated[
+        Path, typer.Option(help="Partição calibração/relatório (JSON).")
+    ] = PARTICAO,
     saida: Annotated[Path, typer.Option(help="Pasta do relatório.")] = EVAL_DIR / "relatorios",
     baseline: Annotated[Path, typer.Option(help="Métricas de referência.")] = EVAL_DIR
     / "baseline.json",
@@ -218,7 +251,16 @@ def eval_(
         "min_similaridade": str(svc.retriever.min_similarity),
         "min_bm25": str(svc.retriever.min_bm25),
     }
-    rel = evaluate(svc, load_gold(ouro), configuracao, llm_juiz)
+    conjunto = load_review(load_gold(ouro), revisao_csv)
+    subconjuntos = load_split(particao) if particao.exists() else None
+    rel = evaluate(
+        svc,
+        conjunto.itens,
+        configuracao,
+        llm_juiz,
+        descartadas=len(conjunto.descartadas),
+        subconjuntos=subconjuntos,
+    )
     comparacao = compare(rel.metricas, load_baseline(baseline), cfg)
     saida.mkdir(parents=True, exist_ok=True)
     (saida / "ultimo.md").write_text(render_markdown(rel, comparacao, cfg), encoding="utf-8")
@@ -231,3 +273,65 @@ def eval_(
         typer.echo(f"Referência atualizada: {baseline}")
     elif any(c.regrediu for c in comparacao):
         raise typer.Exit(code=1)
+
+
+@app.command()
+def revisao() -> None:
+    """Gera o CSV de revisão do conjunto de ouro, a partição fixa e o status no README."""
+    leis = load_leis(config.processed_dir())
+    if not leis:
+        typer.echo("Leis processadas não encontradas: rode `make ingest` antes.", err=True)
+        raise typer.Exit(code=1)
+    gold = load_gold(OURO)
+    REVISAO_CSV.write_text(render_csv(gold, leis, load_status(REVISAO_CSV)), encoding="utf-8")
+    PARTICAO.write_text(render_split(gold), encoding="utf-8")
+    status = review_status(gold, REVISAO_CSV)
+    texto = README.read_text(encoding="utf-8")
+    README.write_text(replace_status_block(texto, render_status_block(status)), encoding="utf-8")
+    typer.echo(
+        f"{status.revisadas} revisadas, {status.pendentes} pendentes e "
+        f"{status.descartadas} descartadas de {status.total}. CSV: {REVISAO_CSV}"
+    )
+
+
+@app.command()
+def calibrar(  # pragma: no cover - carrega os modelos reais
+    reranker: Annotated[str, typer.Option(help="Cross-encoder do fastembed.")] = RERANKER_PADRAO,
+    saida: Annotated[Path, typer.Option(help="Relatório da varredura.")] = DOCS_DIR
+    / "calibracao-recusa.md",
+) -> None:
+    """Varre o limiar de recusa, com e sem reranker, só no subconjunto de calibração."""
+    index = load_index(config.index_dir())
+    check_fresh(index, config.processed_dir() / "chunks.jsonl")
+    embedder = make_embedder(
+        os.environ.get("LEGISRAG_EMBEDDING_MODEL") or index.meta.embedding_model
+    )
+    sem = HybridRetriever(index, embedder)
+    com = HybridRetriever(index, embedder, make_reranker(reranker))
+    conjunto = load_review(load_gold(OURO), REVISAO_CSV)
+    particao = load_split(PARTICAO)
+    cal = [i for i in conjunto.itens if i.id in particao["calibracao"]]
+    rel = [i for i in conjunto.itens if i.id in particao["relatorio"]]
+
+    def _contagem(itens: list[ItemOuro]) -> str:
+        n = sum(1 for i in itens if i.tipo == "escopo")
+        return f"{len(itens)} perguntas ({n} no escopo, {len(itens) - n} fora do escopo)"
+
+    info = {
+        "Modelo de embeddings": f"`{embedder.name}`",
+        "Reranker testado": f"`{reranker}`",
+        "Partição": f"`eval/particao.json`, semente {json.loads(PARTICAO.read_text())['semente']}",
+        "Calibração": _contagem(cal),
+        "Relatório (não usado na varredura)": _contagem(rel),
+        "Mínimo de BM25 (fixo)": str(sem.min_bm25),
+    }
+    texto = calibrate(
+        {SEM_RERANKER: sem, reranker: com},
+        cal,
+        rel,
+        padrao=sem.min_similarity,
+        min_bm25=sem.min_bm25,
+        info=info,
+    )
+    saida.write_text(texto, encoding="utf-8")
+    typer.echo(f"Relatório: {saida}")

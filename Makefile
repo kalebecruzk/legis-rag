@@ -30,6 +30,12 @@ ask: ## Pergunta pela linha de comando: make ask Q="o que é dado sensível?"
 eval: ## Avaliação (recall@k, MRR, recusa); falha se cair além de eval/config.toml
 	$(UV) run legisrag eval
 
+revisao: ## Regenera docs/revisao-conjunto-ouro.csv (mantém a coluna status), a partição e o status no README
+	$(UV) run legisrag revisao
+
+calibrar: ## Varre o limiar de recusa, com e sem reranker, no subconjunto de calibração (baixa o reranker)
+	$(UV) run legisrag calibrar
+
 serve: ## Interface em http://127.0.0.1:8000 e API em /docs (cria o índice se faltar)
 	$(UV) run legisrag index --se-preciso
 	$(UV) run legisrag serve
