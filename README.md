@@ -14,6 +14,8 @@ Se não há base nos textos, o sistema recusa em vez de inventar. Roda sem chave
 
 ## Demo
 
+![Demo: pergunta sobre dado pessoal sensível respondida com o art. 5º, II da LGPD, e pergunta sobre receita de bolo recusada](docs/img/demo.gif)
+
 | Pergunta com citações | Recusa sem base legal |
 |---|---|
 | ![Resposta à pergunta "O que a LGPD considera dado pessoal sensível?" com o art. 5º, II em primeiro lugar](docs/img/pergunta.png) | ![Pergunta sobre receita de bolo recusada por falta de base legal](docs/img/recusa.png) |
