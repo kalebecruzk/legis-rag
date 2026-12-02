@@ -30,6 +30,13 @@ jobs:
         run: uv run mypy
       - name: Testes (sem rede, sem chave)
         run: uv run pytest --cov --cov-report=term-missing
+      - name: Demo local na primeira execução (make serve sem índice nem chave)
+        env:
+          LEGISRAG_EMBEDDING_MODEL: hash
+        run: |
+          make serve > serve.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:8000/health && break; sleep 2; done
+          curl -fs http://127.0.0.1:8000/ | grep -q LegisRAG || { cat serve.log; exit 1; }
 
   corpus:
     name: Corpus contra a fonte
