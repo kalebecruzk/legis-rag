@@ -38,6 +38,7 @@ from legisrag.ingest import ingest as run_ingest
 from legisrag.ingest import parse_all
 from legisrag.retrieval import HybridRetriever, make_reranker
 from legisrag.revisao import (
+    apply_review,
     load_review,
     load_split,
     load_status,
@@ -222,8 +223,13 @@ def serve(
 def eval_(  # noqa: PLR0917 - opções da CLI
     ouro: Annotated[Path, typer.Option(help="Conjunto de ouro (JSONL).")] = OURO,
     revisao_csv: Annotated[
-        Path, typer.Option("--revisao", help="CSV de revisão humana (coluna status).")
-    ] = REVISAO_CSV,
+        Path | None,
+        typer.Option(
+            "--revisao",
+            help="CSV de revisão humana (coluna status). Padrão: o do conjunto completo,"
+            " aplicado só quando --ouro é o conjunto completo.",
+        ),
+    ] = None,
     particao: Annotated[
         Path, typer.Option(help="Partição calibração/relatório (JSON).")
     ] = PARTICAO,
@@ -251,7 +257,10 @@ def eval_(  # noqa: PLR0917 - opções da CLI
         "min_similaridade": str(svc.retriever.min_similarity),
         "min_bm25": str(svc.retriever.min_bm25),
     }
-    conjunto = load_review(load_gold(ouro), revisao_csv)
+    if revisao_csv is None and ouro.resolve() == OURO.resolve():
+        revisao_csv = REVISAO_CSV
+    gold = load_gold(ouro)
+    conjunto = load_review(gold, revisao_csv) if revisao_csv else apply_review(gold, {})
     subconjuntos = load_split(particao) if particao.exists() else None
     rel = evaluate(
         svc,
