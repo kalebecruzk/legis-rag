@@ -14,6 +14,8 @@ Se não há base nos textos, o sistema recusa em vez de inventar. Roda sem chave
 
 ## Demo
 
+![Demo: pergunta sobre dado pessoal sensível respondida com o art. 5º, II da LGPD, e pergunta sobre receita de bolo recusada](docs/img/demo.gif)
+
 | Pergunta com citações | Recusa sem base legal |
 |---|---|
 | ![Resposta à pergunta "O que a LGPD considera dado pessoal sensível?" com o art. 5º, II em primeiro lugar](docs/img/pergunta.png) | ![Pergunta sobre receita de bolo recusada por falta de base legal](docs/img/recusa.png) |
@@ -23,23 +25,28 @@ Planalto) e diferença palavra a palavra.
 
 ![Comparação de versões do art. 5º da LGPD](docs/img/versoes.png)
 
-A demo pública roda no Hugging Face Spaces, publicada pelo workflow
-[deploy-space.yml](.github/workflows/deploy-space.yml). Para rodar localmente, veja abaixo.
+Não há hospedagem pública, por decisão do autor ([ADR 0010](docs/adr/0010-sem-hospedagem-publica.md)):
+a demo roda na sua máquina em poucos minutos, sem chave de API, como descrito abaixo.
 
 ## Rodar em 5 minutos, sem chave de API
 
-Com [uv](https://docs.astral.sh/uv/):
+Pré-requisitos: `git`, `make` e [uv](https://docs.astral.sh/uv/getting-started/installation/)
+(o uv instala o Python 3.12 sozinho). Nenhuma chave de API.
 
 ```bash
-make setup    # dependências (Python 3.12)
-make index    # gera os trechos a partir do HTML oficial versionado e indexa; baixa o modelo (~470 MB) na 1ª vez
-make serve    # interface em http://127.0.0.1:8000 e API em http://127.0.0.1:8000/docs
+git clone https://github.com/kalebecruzk/legis-rag.git && cd legis-rag
+make setup    # dependências travadas em uv.lock
+make serve    # 1ª vez: gera os trechos do HTML oficial versionado, baixa o modelo (~470 MB) e indexa
 ```
 
-Ou com Docker (o índice é criado durante o build; nada é baixado em tempo de execução):
+Abra **http://127.0.0.1:8000**: interface em pt-BR, em modo somente recuperação. A API fica em
+http://127.0.0.1:8000/docs. Nas próximas vezes, `make serve` sobe em segundos.
+
+Ou com Docker, sem instalar Python (o índice é criado durante o build; nada é baixado em
+tempo de execução):
 
 ```bash
-make docker-build && make docker-run    # http://127.0.0.1:7860
+make docker-build && make docker-run    # http://127.0.0.1:8000
 ```
 
 Outros comandos: `make ask Q="Posso desistir de uma compra feita pela internet?"`,
@@ -116,7 +123,8 @@ sem links externos nem artigos fora dos trechos; caso contrário, o sistema recu
 | BM25 + vetorial com RRF e limiar duplo de evidência | Termos jurídicos exatos e paráfrases; recusa quando nenhum dos dois sustenta | [0006](docs/adr/0006-busca-hibrida-e-recusa.md) |
 | LLM plugável, contexto tratado como dado, validação pós-geração | Defesa contra prompt injection e alucinação de citações | [0007](docs/adr/0007-llm-plugavel-e-defesas.md) |
 | Baseline versionado e trava de regressão no CI | Mudanças na busca precisam justificar a métrica | [0008](docs/adr/0008-avaliacao.md) |
-| Gradio montado no mesmo app FastAPI, Docker no HF Spaces | Um processo, uma porta, mesmo serviço para UI e API | [0009](docs/adr/0009-interface-e-publicacao.md) |
+| Gradio montado no mesmo app FastAPI; Docker com índice pronto | Um processo, uma porta, mesmo serviço para UI e API | [0009](docs/adr/0009-interface-e-docker.md) |
+| Sem hospedagem pública; demo local verificada no CI | Decisão do autor: sem conta, token ou workflow de deploy | [0010](docs/adr/0010-sem-hospedagem-publica.md) |
 
 ## Limitações
 
@@ -130,7 +138,7 @@ sem links externos nem artigos fora dos trechos; caso contrário, o sistema recu
 - **Corpus fixo:** três leis, na coleta registrada em [DATA_SOURCES.md](DATA_SOURCES.md).
   Atualizar exige `make collect` e um PR. Regulamentos da ANPD e jurisprudência ficam fora.
 - **Imagem Docker grande (~4,5 GB)**, por incluir modelo e índice prontos.
-- A demo pública roda sem LLM (modo somente recuperação).
+- Sem demo pública: é preciso rodar localmente (uv ou Docker).
 
 ## Como foi construído
 
@@ -139,15 +147,16 @@ em cinco PRs, um por marco:
 [M1](https://github.com/kalebecruzk/legis-rag/pull/1) ·
 [M2](https://github.com/kalebecruzk/legis-rag/pull/5) ·
 [M3](https://github.com/kalebecruzk/legis-rag/pull/6) ·
-[M4](https://github.com/kalebecruzk/legis-rag/pull/7) · M5.
+[M4](https://github.com/kalebecruzk/legis-rag/pull/7) ·
+[M5](https://github.com/kalebecruzk/legis-rag/pull/8), mais um PR final de acabamento.
 
 **Feito pelo humano (Kalebe):** requisitos, critérios de qualidade e restrições (nunca inventar
 texto de lei, recusar sem base, CI sem chave, juiz só manual); aprovação do plano e de cada
-decisão de escopo; revisão e merge de cada PR.
+decisão de escopo, inclusive a de não hospedar publicamente; revisão e merge de cada PR.
 
 **Automatizado pelo Devin:** coleta, parser, índice, busca, geração, defesas, testes, CI,
 interface, documentação, o rascunho do conjunto de ouro e os testes da interface no navegador.
-O revisor automático Devin Review apontou bugs reais em cada PR (por exemplo, o caput do
+O revisor automático Devin Review apontou bugs reais ao longo dos PRs (por exemplo, o caput do
 art. 57 do CDC perdido pelo parser e uma chave de API que podia vazar para outro provedor);
 todos foram corrigidos com teste de regressão.
 

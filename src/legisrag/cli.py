@@ -23,7 +23,7 @@ from legisrag.evaluation import (
     render_markdown,
     write_baseline,
 )
-from legisrag.index import build_index, load_chunks
+from legisrag.index import IndexMeta, build_index, corpus_hash, load_chunks
 from legisrag.ingest import ingest as run_ingest
 from legisrag.ingest import parse_all
 from legisrag.service import AnswerService, Status, build_service
@@ -105,9 +105,24 @@ def index(
     model: Annotated[
         str | None, typer.Option(help="Modelo de embeddings (padrão: LEGISRAG_EMBEDDING_MODEL).")
     ] = None,
+    se_preciso: Annotated[
+        bool,
+        typer.Option(
+            "--se-preciso",
+            help="Roda a ingestão e só recria o índice se ele faltar ou estiver desatualizado.",
+        ),
+    ] = False,
 ) -> None:
     """Cria o índice híbrido (LanceDB + BM25) a partir de data/processed/chunks.jsonl."""
     chunks_path = config.processed_dir() / "chunks.jsonl"
+    if se_preciso:
+        ingest()
+        meta_path = config.index_dir() / "meta.json"
+        if meta_path.exists():
+            meta_atual = IndexMeta.model_validate_json(meta_path.read_text(encoding="utf-8"))
+            if meta_atual.corpus_sha256 == corpus_hash(load_chunks(chunks_path)):
+                typer.echo(f"Índice atualizado em {config.index_dir()}.")
+                return
     if not chunks_path.exists():
         typer.echo("Trechos não encontrados: rode `make ingest` antes.", err=True)
         raise typer.Exit(code=1)

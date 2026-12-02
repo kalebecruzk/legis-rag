@@ -19,4 +19,4 @@ externo. Ativos: integridade do texto legal exibido, chaves de provedores de LLM
 
 - A validação é sintática: uma resposta pode citar `[1]` e ainda assim distorcer o trecho. A
   fidelidade semântica é medida no marco 4 (LLM-juiz manual e métricas de recusa).
-- Rate limiting por IP fica a cargo da hospedagem (Hugging Face Spaces).
+- Não há hospedagem pública ([ADR 0010](adr/0010-sem-hospedagem-publica.md)): o serviço roda localmente. Quem o expuser deve colocar rate limiting e TLS num proxy reverso.

@@ -1,4 +1,4 @@
-# Imagem única: API + interface Gradio na porta 7860, índice criado no build (sem rede em runtime).
+# Imagem única: API + interface Gradio na porta 8000, índice criado no build (sem rede em runtime).
 ARG BASE_IMAGE=python:3.12-slim
 FROM ${BASE_IMAGE} AS base
 
@@ -25,7 +25,7 @@ RUN uv sync --frozen --no-dev \
     && chown -R legisrag:legisrag /app
 
 USER legisrag
-EXPOSE 7860
+EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/health')"
-CMD ["uvicorn", "legisrag.app:app", "--host", "0.0.0.0", "--port", "7860"]
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
+CMD ["uvicorn", "legisrag.app:app", "--host", "0.0.0.0", "--port", "8000"]

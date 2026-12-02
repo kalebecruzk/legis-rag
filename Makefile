@@ -30,14 +30,15 @@ ask: ## Pergunta pela linha de comando: make ask Q="o que é dado sensível?"
 eval: ## Avaliação (recall@k, MRR, recusa); falha se cair além de eval/config.toml
 	$(UV) run legisrag eval
 
-serve: ## Interface em http://127.0.0.1:8000 e API em /docs
+serve: ## Interface em http://127.0.0.1:8000 e API em /docs (cria o índice se faltar)
+	$(UV) run legisrag index --se-preciso
 	$(UV) run legisrag serve
 
 docker-build: ## Imagem Docker com o índice pronto
 	docker build -t legis-rag .
 
-docker-run: ## Sobe a imagem em http://127.0.0.1:7860
-	docker run --rm -p 7860:7860 legis-rag
+docker-run: ## Sobe a imagem em http://127.0.0.1:8000
+	docker run --rm -p 8000:8000 legis-rag
 
 test: ## Testes com cobertura (sem rede, sem chave)
 	$(UV) run pytest --cov --cov-report=term-missing
