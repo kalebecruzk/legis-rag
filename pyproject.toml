@@ -10,6 +10,7 @@ dependencies = [
     "bm25s>=0.3.17",
     "fastapi>=0.165.0",
     "fastembed>=0.9.1",
+    "gradio>=5",
     "httpx>=0.29.0",
     "lancedb>=0.42.1",
     "pydantic>=2.14.4",

@@ -1,33 +1,97 @@
 # LegisRAG
 
-Assistente de perguntas e respostas sobre a LGPD, o Marco Civil da Internet e o Código de
-Defesa do Consumidor, que responde sempre citando o artigo exato do texto oficial e recusa
-responder quando não encontra base legal.
+[![CI](https://github.com/kalebecruzk/legis-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/kalebecruzk/legis-rag/actions/workflows/ci.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
+![mypy strict](https://img.shields.io/badge/mypy-strict-blue)
+![cobertura ≥ 80%](https://img.shields.io/badge/cobertura-%E2%89%A580%25-brightgreen)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
 
-> **Em construção.** Este README completo (demo, métricas e arquitetura) chega no último marco.
+**Pergunte sobre a LGPD, o Marco Civil da Internet ou o Código de Defesa do Consumidor.**
+Cada resposta cita lei, artigo e dispositivo, com link para o trecho no texto oficial do Planalto.
+Se não há base nos textos, o sistema recusa em vez de inventar. Roda sem chave de API.
 
-| Marco | Escopo | Status |
-|---|---|---|
-| 1 | Fundação e corpus estruturado | concluído |
-| 2 | Indexação, busca híbrida e modo somente recuperação | concluído |
-| 3 | Geração com citações, segurança e comparação de versões | concluído |
-| 4 | Avaliação automatizada | em revisão |
-| 5 | Interface, publicação e README | planejado |
+*Informação educativa, não é parecer jurídico.*
 
-## Rodar sem chave de API
+## Demo
+
+| Pergunta com citações | Recusa sem base legal |
+|---|---|
+| ![Resposta à pergunta "O que a LGPD considera dado pessoal sensível?" com o art. 5º, II em primeiro lugar](docs/img/pergunta.png) | ![Pergunta sobre receita de bolo recusada por falta de base legal](docs/img/recusa.png) |
+
+**Comparação de versões:** redação atual, redação anterior (transcrita do texto riscado do
+Planalto) e diferença palavra a palavra.
+
+![Comparação de versões do art. 5º da LGPD](docs/img/versoes.png)
+
+A demo pública roda no Hugging Face Spaces, publicada pelo workflow
+[deploy-space.yml](.github/workflows/deploy-space.yml). Para rodar localmente, veja abaixo.
+
+## Rodar em 5 minutos, sem chave de API
+
+Com [uv](https://docs.astral.sh/uv/):
 
 ```bash
-make setup    # requer uv
-make ingest   # HTML oficial -> árvore de dispositivos -> trechos citáveis (sem rede)
-make index    # LanceDB + BM25; baixa o modelo de embeddings (~470 MB) na 1ª vez
-make ask Q="Posso desistir de uma compra feita pela internet?"
-make serve    # API em http://127.0.0.1:8000/docs (POST /ask, GET /search)
-make test
+make setup    # dependências (Python 3.12)
+make index    # gera os trechos a partir do HTML oficial versionado e indexa; baixa o modelo (~470 MB) na 1ª vez
+make serve    # interface em http://127.0.0.1:8000 e API em http://127.0.0.1:8000/docs
 ```
 
-Sem chave de LLM, o sistema roda em **modo somente recuperação**: mostra os dispositivos
-encontrados, com citação ("CDC, art. 49, caput") e link para a âncora no Planalto, e recusa
-quando não encontra base legal.
+Ou com Docker (o índice é criado durante o build; nada é baixado em tempo de execução):
+
+```bash
+make docker-build && make docker-run    # http://127.0.0.1:7860
+```
+
+Outros comandos: `make ask Q="Posso desistir de uma compra feita pela internet?"`,
+`make eval`, `make test`, `make check` e `make help`.
+
+Sem chave, o sistema roda em **modo somente recuperação**: mostra os dispositivos encontrados,
+transcritos do texto oficial, com citação ("CDC, art. 49, caput") e link para a âncora no Planalto.
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    P[planalto.gov.br] -->|make collect<br/>manual| R[(data/raw<br/>HTML + SHA-256)]
+    R -->|make ingest| A[Parser estrutural<br/>artigo, §, inciso, alínea<br/>+ redações riscadas]
+    A -->|verificação literal<br/>contra o HTML| C[(626 trechos<br/>citáveis)]
+    C -->|make index| B[(BM25<br/>bm25s)]
+    C -->|e5-small local| V[(LanceDB<br/>vetores)]
+    Q[Pergunta] --> H{Busca híbrida<br/>RRF}
+    B --> H
+    V --> H
+    H -->|evidência<br/>insuficiente| X[Recusa:<br/>sem base legal]
+    H -->|sem LLM| S[Somente recuperação:<br/>dispositivos + links]
+    H -->|com LLM| G[Geração com<br/>citações n]
+    G --> GV{Validação:<br/>citações, links,<br/>artigos}
+    GV -->|inválida| X
+    GV -->|válida| OK[Resposta citada]
+    S --> UI[Gradio + FastAPI]
+    OK --> UI
+    X --> UI
+```
+
+## Avaliação
+
+```bash
+make eval    # recall@k, MRR e recusa; falha se cair além de eval/config.toml
+```
+
+Conjunto de ouro em [eval/ouro.jsonl](eval/ouro.jsonl): 79 perguntas no escopo, cada uma com
+os artigos esperados, e 15 fora do escopo.
+
+| Métrica (modo somente recuperação, `multilingual-e5-small`) | Valor |
+|---|---|
+| recall@1 | 0,753 |
+| recall@5 | 0,924 |
+| recall@10 | 0,949 |
+| MRR | 0,838 |
+| Recusa correta fora do escopo | 0,933 (14 de 15) |
+| Perguntas do escopo respondidas | 0,987 (78 de 79) |
+
+O CI roda a avaliação a cada PR, publica o relatório no resumo do job e falha se uma métrica
+cair além do limite. A fidelidade das respostas geradas é medida por um LLM-juiz em um
+workflow manual, desligado por padrão ([eval/README.md](eval/README.md)).
 
 ## Com um LLM (opcional)
 
@@ -41,44 +105,60 @@ export LEGISRAG_LLM_API_KEY=<sua chave>
 
 A resposta gerada só é exibida se cada frase citar um dos dispositivos recuperados (`[n]`),
 sem links externos nem artigos fora dos trechos; caso contrário, o sistema recusa.
-Detalhes em [docs/adr/0007](docs/adr/0007-llm-plugavel-e-defesas.md) e no
-[modelo de ameaças](docs/ameacas.md).
 
-## Comparação de versões
+## Decisões técnicas
 
-```bash
-uv run legisrag versoes lgpd 5    # ou GET /versoes/lgpd/5 na API
-```
+| Decisão | Por quê | ADR |
+|---|---|---|
+| HTML oficial versionado no repo, com SHA-256 | O Planalto bloqueia clientes automatizados; CI e avaliação não dependem do site | [0002](docs/adr/0002-snapshots-versionados-do-planalto.md) |
+| Divisão por dispositivo legal, não por tamanho | A citação precisa apontar artigo, parágrafo e inciso exatos | [0003](docs/adr/0003-divisao-estrutural-e-versoes.md) |
+| Embeddings locais com fastembed (ONNX) | Sem chave e sem PyTorch na imagem | [0005](docs/adr/0005-embeddings-locais.md) |
+| BM25 + vetorial com RRF e limiar duplo de evidência | Termos jurídicos exatos e paráfrases; recusa quando nenhum dos dois sustenta | [0006](docs/adr/0006-busca-hibrida-e-recusa.md) |
+| LLM plugável, contexto tratado como dado, validação pós-geração | Defesa contra prompt injection e alucinação de citações | [0007](docs/adr/0007-llm-plugavel-e-defesas.md) |
+| Baseline versionado e trava de regressão no CI | Mudanças na busca precisam justificar a métrica | [0008](docs/adr/0008-avaliacao.md) |
+| Gradio montado no mesmo app FastAPI, Docker no HF Spaces | Um processo, uma porta, mesmo serviço para UI e API | [0009](docs/adr/0009-interface-e-publicacao.md) |
 
-Mostra os dispositivos alterados, a nota do Planalto ("Redação dada pela Lei nº …") e a
-redação anterior, sempre transcrita do texto riscado da página oficial, com diff palavra a palavra.
+## Limitações
 
-## Avaliação
+- **Conjunto de ouro pendente de revisão humana.** As perguntas e os artigos esperados foram
+  rascunhados pelo Devin; as métricas acima valem para esse rascunho.
+- **O limiar de recusa não separa todos os casos.** A menor similaridade de uma pergunta do
+  escopo (0,854) está abaixo da maior de uma pergunta fora do escopo (0,856): uma pergunta
+  sobre multa de trânsito passa e uma sobre o art. 20 da LGPD é recusada.
+- **Versões:** só as redações anteriores que o Planalto mantém riscadas na página. Não há
+  reconstrução histórica completa nem consulta "como era a lei em tal data".
+- **Corpus fixo:** três leis, na coleta registrada em [DATA_SOURCES.md](DATA_SOURCES.md).
+  Atualizar exige `make collect` e um PR. Regulamentos da ANPD e jurisprudência ficam fora.
+- **Imagem Docker grande (~4,5 GB)**, por incluir modelo e índice prontos.
+- A demo pública roda sem LLM (modo somente recuperação).
 
-```bash
-make eval    # recall@k, MRR e recusa; falha se cair além de eval/config.toml
-```
+## Como foi construído
 
-Conjunto de ouro em [eval/ouro.jsonl](eval/ouro.jsonl): 79 perguntas no escopo, cada uma com
-os artigos esperados, e 15 fora do escopo. **Todas estão marcadas como "pendente de revisão
-humana"**: foram rascunhadas pelo Devin e ainda precisam ser revisadas por uma pessoa.
+O projeto foi construído com o [Devin](https://devin.ai), um agente de engenharia de software,
+em cinco PRs, um por marco:
+[M1](https://github.com/kalebecruzk/legis-rag/pull/1) ·
+[M2](https://github.com/kalebecruzk/legis-rag/pull/5) ·
+[M3](https://github.com/kalebecruzk/legis-rag/pull/6) ·
+[M4](https://github.com/kalebecruzk/legis-rag/pull/7) · M5.
 
-| Métrica (modo somente recuperação) | Valor |
-|---|---|
-| recall@1 | 0,753 |
-| recall@5 | 0,924 |
-| MRR | 0,838 |
-| Recusa correta fora do escopo | 0,933 (14 de 15) |
-| Perguntas do escopo respondidas | 0,987 (78 de 79) |
+**Feito pelo humano (Kalebe):** requisitos, critérios de qualidade e restrições (nunca inventar
+texto de lei, recusar sem base, CI sem chave, juiz só manual); aprovação do plano e de cada
+decisão de escopo; revisão e merge de cada PR.
 
-O CI publica o relatório completo no resumo do job e como artefato. A fidelidade das respostas
-geradas é medida por um LLM-juiz num workflow manual (ver [eval/README.md](eval/README.md)).
+**Automatizado pelo Devin:** coleta, parser, índice, busca, geração, defesas, testes, CI,
+interface, documentação, o rascunho do conjunto de ouro e os testes da interface no navegador.
+O revisor automático Devin Review apontou bugs reais em cada PR (por exemplo, o caput do
+art. 57 do CDC perdido pelo parser e uma chave de API que podia vazar para outro provedor);
+todos foram corrigidos com teste de regressão.
 
-`make ingest` gera `data/processed/<lei>.json` e `data/processed/chunks.jsonl` e falha se
-algum texto extraído não existir literalmente na página oficial coletada.
+**Ainda não revisado por humano:** o conjunto de ouro de avaliação e a calibração do limiar de
+recusa. Todo texto jurídico exibido vem da página oficial: o CI falha se algum trecho, inclusive
+redação anterior, não existir literalmente no HTML coletado do Planalto.
+
+## Mais
 
 - Fontes, datas de coleta e versões: [DATA_SOURCES.md](DATA_SOURCES.md)
-- Decisões: [docs/adr/](docs/adr/)
-- Segurança: [SECURITY.md](SECURITY.md) · Contribuição: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Modelo de ameaças: [docs/ameacas.md](docs/ameacas.md) · Segurança: [SECURITY.md](SECURITY.md)
+- Contribuição: [CONTRIBUTING.md](CONTRIBUTING.md) · Licença: [MIT](LICENSE)
 
 *Informação educativa, não é parecer jurídico.*
