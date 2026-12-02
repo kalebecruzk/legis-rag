@@ -300,3 +300,10 @@ def test_cli_eval(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LEGISRAG_JUIZ_PROVIDER", "fake")
     r = runner.invoke(cli.app, [*args, "--juiz", "--atualizar-baseline"])
     assert r.exit_code == 0, r.output
+
+
+def test_empty_subsets_are_omitted() -> None:
+    rel = evaluate(Stub(RESPOSTAS), ITENS, subconjuntos={"calibracao": {"zzz"}})
+    assert rel.metricas_subconjuntos == {}
+    md = render_markdown(rel, compare(rel.metricas, None, ConfigAvaliacao()), ConfigAvaliacao())
+    assert "Métricas por subconjunto" not in md
