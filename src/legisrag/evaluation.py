@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 import json
 import tomllib
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal, Protocol
@@ -74,6 +74,9 @@ class Relatorio(BaseModel):
     metricas: dict[str, float]
     itens: list[ResultadoItem]
     pendentes_revisao: int
+    revisadas: int = 0
+    descartadas: int = 0
+    metricas_subconjuntos: dict[str, dict[str, float]] = Field(default_factory=dict)
 
 
 class Comparacao(BaseModel):
@@ -166,11 +169,30 @@ def _mean(values: Sequence[float]) -> float:
     return round(sum(values) / len(values), 4) if values else 0.0
 
 
+def compute_metrics(itens: Sequence[ResultadoItem]) -> dict[str, float]:
+    escopo = [i for i in itens if i.tipo == "escopo"]
+    fora = [i for i in itens if i.tipo == "fora_do_escopo"]
+    metricas = {f"recall@{k}": _mean([i.recall[f"recall@{k}"] for i in escopo]) for k in KS}
+    metricas["mrr"] = _mean([i.rr for i in escopo])
+    metricas["recusa_correta"] = _mean([float(not i.suficiente) for i in fora])
+    metricas["resposta_no_escopo"] = _mean([float(i.suficiente) for i in escopo])
+    geradas = [i for i in escopo if i.status_resposta is not None]
+    if geradas:
+        metricas["respostas_validas"] = _mean([float(i.status_resposta == "ok") for i in geradas])
+    julgadas = [i for i in escopo if i.fidelidade is not None]
+    if julgadas:
+        metricas["fidelidade"] = _mean([float(bool(i.fidelidade)) for i in julgadas])
+    return metricas
+
+
 def evaluate(
     service: Avaliavel,
     gold: Sequence[ItemOuro],
     configuracao: dict[str, str] | None = None,
     juiz: LLM | None = None,
+    *,
+    descartadas: int = 0,
+    subconjuntos: Mapping[str, set[str]] | None = None,
 ) -> Relatorio:
     itens: list[ResultadoItem] = []
     for item in gold:
@@ -195,24 +217,19 @@ def evaluate(
                     r.fidelidade = judge(juiz, resposta)
         itens.append(r)
 
-    escopo = [i for i in itens if i.tipo == "escopo"]
-    fora = [i for i in itens if i.tipo == "fora_do_escopo"]
-    metricas = {f"recall@{k}": _mean([i.recall[f"recall@{k}"] for i in escopo]) for k in KS}
-    metricas["mrr"] = _mean([i.rr for i in escopo])
-    metricas["recusa_correta"] = _mean([float(not i.suficiente) for i in fora])
-    metricas["resposta_no_escopo"] = _mean([float(i.suficiente) for i in escopo])
-    geradas = [i for i in escopo if i.status_resposta is not None]
-    if geradas:
-        metricas["respostas_validas"] = _mean([float(i.status_resposta == "ok") for i in geradas])
-    julgadas = [i for i in escopo if i.fidelidade is not None]
-    if julgadas:
-        metricas["fidelidade"] = _mean([float(bool(i.fidelidade)) for i in julgadas])
+    pendentes = sum(1 for g in gold if g.revisao == PENDENTE)
     return Relatorio(
         gerado_em=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         configuracao=configuracao or {},
-        metricas=metricas,
+        metricas=compute_metrics(itens),
         itens=itens,
-        pendentes_revisao=sum(1 for g in gold if g.revisao == PENDENTE),
+        pendentes_revisao=pendentes,
+        revisadas=len(gold) - pendentes,
+        descartadas=descartadas,
+        metricas_subconjuntos={
+            nome: compute_metrics([i for i in itens if i.id in ids])
+            for nome, ids in (subconjuntos or {}).items()
+        },
     )
 
 
@@ -279,6 +296,14 @@ def render_markdown(rel: Relatorio, comparacao: Sequence[Comparacao], cfg: Confi
         f"e {len(fora)} fora do escopo.",
         "",
     ]
+    out += [
+        "## Revisão humana",
+        "",
+        f"{rel.revisadas} de {total} perguntas avaliadas foram revisadas por humano e "
+        f"{rel.pendentes_revisao} ainda não. {rel.descartadas} descartadas na revisão "
+        "ficaram fora da avaliação.",
+        "",
+    ]
     if rel.pendentes_revisao:
         out += [
             f"> **Atenção:** {rel.pendentes_revisao} de {total} perguntas do conjunto de ouro "
@@ -307,6 +332,22 @@ def render_markdown(rel: Relatorio, comparacao: Sequence[Comparacao], cfg: Confi
         "**Resultado:** " + ("FALHOU, métricas abaixo do limite." if regressoes else "OK."),
         "",
     ]
+    if rel.metricas_subconjuntos:
+        nomes = list(rel.metricas_subconjuntos)
+        metricas = list(next(iter(rel.metricas_subconjuntos.values())))
+        out += [
+            "## Métricas por subconjunto",
+            "",
+            "Partição fixa em `eval/particao.json`; a calibração do limiar usa só o "
+            "subconjunto de calibração.",
+            "",
+            "| Métrica | " + " | ".join(nomes) + " |",
+            "|---|" + "---|" * len(nomes),
+        ]
+        for m in metricas:
+            valores = [_fmt(rel.metricas_subconjuntos[n].get(m)) for n in nomes]
+            out.append(f"| {m} | " + " | ".join(valores) + " |")
+        out.append("")
     sims_in = [i.melhor_similaridade for i in escopo]
     sims_out = [i.melhor_similaridade for i in fora]
     if sims_in and sims_out:
