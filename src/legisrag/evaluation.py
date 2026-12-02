@@ -227,8 +227,9 @@ def evaluate(
         revisadas=len(gold) - pendentes,
         descartadas=descartadas,
         metricas_subconjuntos={
-            nome: compute_metrics([i for i in itens if i.id in ids])
+            nome: compute_metrics(sub)
             for nome, ids in (subconjuntos or {}).items()
+            if (sub := [i for i in itens if i.id in ids])
         },
     )
 

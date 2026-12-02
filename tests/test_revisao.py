@@ -186,5 +186,5 @@ def test_cli_revisao(
     r = runner.invoke(cli.app, ["revisao"])
     assert r.exit_code == 0, r.output
     assert "0 revisadas, 94 pendentes" in r.output
-    assert revisao.read_text(encoding="utf-8") == CSV_PATH.read_text(encoding="utf-8")
+    assert revisao.read_text(encoding="utf-8") == render_csv(load_gold(GOLD), real_leis)
     assert "| 94 | 0 | 94 | 0 |" in readme.read_text(encoding="utf-8")

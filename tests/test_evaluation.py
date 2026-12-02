@@ -276,6 +276,19 @@ def test_cli_eval(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert "1 descartadas" in md and "| Métrica | calibracao | relatorio |" in md
     assert "qg" not in md
     assert runner.invoke(cli.app, args).exit_code == 0
+    csv_completo = tmp_path / "completo.csv"
+    csv_completo.write_text("id,status\nzzz,revisada\n", encoding="utf-8")
+    monkeypatch.setattr(cli, "REVISAO_CSV", csv_completo)
+    sem_revisao = [
+        str(tmp_path / "b2.json") if a == str(base) else a
+        for a in args
+        if a not in {"--revisao", str(revisao)}
+    ]
+    r = runner.invoke(cli.app, sem_revisao)
+    assert r.exit_code == 0, r.output
+    monkeypatch.setattr(cli, "OURO", gold)
+    r = runner.invoke(cli.app, sem_revisao)
+    assert r.exit_code != 0 and "zzz" in str(r.exception)
     data = json.loads(base.read_text(encoding="utf-8"))
     data["metricas"]["mrr"] = 1.0
     base.write_text(json.dumps(data), encoding="utf-8")
@@ -287,3 +300,10 @@ def test_cli_eval(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LEGISRAG_JUIZ_PROVIDER", "fake")
     r = runner.invoke(cli.app, [*args, "--juiz", "--atualizar-baseline"])
     assert r.exit_code == 0, r.output
+
+
+def test_empty_subsets_are_omitted() -> None:
+    rel = evaluate(Stub(RESPOSTAS), ITENS, subconjuntos={"calibracao": {"zzz"}})
+    assert rel.metricas_subconjuntos == {}
+    md = render_markdown(rel, compare(rel.metricas, None, ConfigAvaliacao()), ConfigAvaliacao())
+    assert "Métricas por subconjunto" not in md
