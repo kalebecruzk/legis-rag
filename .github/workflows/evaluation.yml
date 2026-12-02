@@ -1,0 +1,60 @@
+name: Avaliação RAG
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  evaluation:
+    name: Qualidade das respostas
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.10'
+      - name: Executar testes
+        working-directory: candidate
+        run: python -m unittest discover -s tests
+      - name: Avaliar e comparar
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          candidate_args=(--corpus candidate/data/legislacao.json --output artifacts/eval.json --markdown artifacts/comparison.md)
+          status=0
+          if [[ -f base/legis_rag/evaluation.py ]]; then
+            PYTHONPATH="$PWD/base" python base/legis_rag/evaluation.py --output artifacts/base.json
+            PYTHONPATH="$PWD/candidate" python base/legis_rag/evaluation.py "${candidate_args[@]}" \
+              --baseline artifacts/base.json || status=$?
+          elif [[ "$EVENT_NAME" == "pull_request" ]]; then
+            PYTHONPATH="$PWD/candidate" python candidate/legis_rag/evaluation.py "${candidate_args[@]}" \
+              --baseline candidate/benchmark/baseline.json || status=$?
+          else
+            PYTHONPATH="$PWD/candidate" python candidate/legis_rag/evaluation.py "${candidate_args[@]}" || status=$?
+          fi
+          if [[ -f artifacts/comparison.md ]]; then
+            cat artifacts/comparison.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$status"
+      - name: Guardar resultados
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: legis-rag-eval
+          path: artifacts/
+          if-no-files-found: ignore

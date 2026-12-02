@@ -1,0 +1,802 @@
+{
+  "protocolo": 1,
+  "benchmark_sha256": "e95df68b29860804424d2a7951f87ad546153398b6fc4644a62cb197ba8216e1",
+  "corpus_sha256": "85d491006c880e6677b195e6b506d54c21549f004edbe9bbb901dc58cbb7df5f",
+  "casos": [
+    {
+      "id": "cdc-arrependimento",
+      "pergunta": "Qual o prazo para desistir de um contrato feito por telefone?",
+      "artigos": [
+        "8078/1990:art49"
+      ],
+      "evidencias": [
+        [
+          "7 dias",
+          "sete dias"
+        ],
+        [
+          "assinatura"
+        ],
+        [
+          "recebimento"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "O consumidor pode desistir do contrato, no prazo de 7 dias a contar de sua assinatura ou do ato de recebimento do produto ou serviço, sempre que a contratação de fornecimento de produtos e serviços ocorrer fora do estabelecimento comercial, especialmente por telefone ou a domicílio.",
+      "citacoes": [
+        {
+          "id": "8078/1990:art49",
+          "norma": "Lei nº 8.078/1990 — Código de Defesa do Consumidor",
+          "artigo": "49",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/1990/lei-8078-11-setembro-1990-365086-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "8078/1990:art49",
+        "12527/2011:art31",
+        "8078/1990:art18"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "cdc-cobranca",
+      "pergunta": "No CDC, o que recebe o consumidor que pagou uma cobrança indevida?",
+      "artigos": [
+        "8078/1990:art42"
+      ],
+      "evidencias": [
+        [
+          "dobro do que pagou em excesso"
+        ],
+        [
+          "engano justificável"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "Parágrafo único. O consumidor cobrado em quantia indevida tem direito à repetição do indébito, por valor igual ao dobro do que pagou em excesso, acrescido de correção monetária e juros legais, salvo hipótese de engano justificável.",
+      "citacoes": [
+        {
+          "id": "8078/1990:art42",
+          "norma": "Lei nº 8.078/1990 — Código de Defesa do Consumidor",
+          "artigo": "42",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/1990/lei-8078-11-setembro-1990-365086-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "8078/1990:art42",
+        "8078/1990:art18",
+        "8078/1990:art49"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "cdc-vicio-aparente",
+      "pergunta": "Quais são os prazos para reclamar de vícios aparentes de produtos duráveis e não duráveis?",
+      "artigos": [
+        "8078/1990:art26"
+      ],
+      "evidencias": [
+        [
+          "trinta dias",
+          "30 dias"
+        ],
+        [
+          "noventa dias",
+          "90 dias"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "O direito de reclamar pelos vícios aparentes ou de fácil constatação caduca em:\nI - trinta dias, tratando-se de fornecimento de serviço e de produtos não duráveis;\nII - noventa dias, tratando-se de fornecimento de serviço e de produtos duráveis.",
+      "citacoes": [
+        {
+          "id": "8078/1990:art26",
+          "norma": "Lei nº 8.078/1990 — Código de Defesa do Consumidor",
+          "artigo": "26",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/1990/lei-8078-11-setembro-1990-365086-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "8078/1990:art26",
+        "8078/1990:art18",
+        "8078/1990:art49"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "cdc-vicio-oculto",
+      "pergunta": "Quando começa a contar o prazo para reclamar de um vício oculto?",
+      "artigos": [
+        "8078/1990:art26"
+      ],
+      "evidencias": [
+        [
+          "evidenciado o defeito"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "§ 3º Tratando-se de vício oculto, o prazo decadencial inicia-se no momento em que ficar evidenciado o defeito.",
+      "citacoes": [
+        {
+          "id": "8078/1990:art26",
+          "norma": "Lei nº 8.078/1990 — Código de Defesa do Consumidor",
+          "artigo": "26",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/1990/lei-8078-11-setembro-1990-365086-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "8078/1990:art26",
+        "12527/2011:art15",
+        "8078/1990:art49"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "cdc-publicidade",
+      "pergunta": "A publicidade de um produto integra o contrato com o fornecedor?",
+      "artigos": [
+        "8078/1990:art30"
+      ],
+      "evidencias": [
+        [
+          "obriga o fornecedor"
+        ],
+        [
+          "integra o contrato"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "Toda informação ou publicidade, suficientemente precisa, veiculada por qualquer forma ou meio de comunicação com relação a produtos e serviços oferecidos ou apresentados, obriga o fornecedor que a fizer veicular ou dela se utilizar e integra o contrato que vier a ser celebrado.",
+      "citacoes": [
+        {
+          "id": "8078/1990:art30",
+          "norma": "Lei nº 8.078/1990 — Código de Defesa do Consumidor",
+          "artigo": "30",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/1990/lei-8078-11-setembro-1990-365086-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "8078/1990:art30",
+        "8078/1990:art35",
+        "8078/1990:art49"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "cdc-oferta",
+      "pergunta": "O que posso exigir se o fornecedor recusar o cumprimento de uma oferta?",
+      "artigos": [
+        "8078/1990:art35"
+      ],
+      "evidencias": [
+        [
+          "cumprimento forçado"
+        ],
+        [
+          "prestação de serviço equivalente"
+        ],
+        [
+          "rescindir o contrato"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "Se o fornecedor de produtos ou serviços recusar cumprimento à oferta, apresentação ou publicidade, o consumidor poderá, alternativamente e à sua livre escolha:\nI - exigir o cumprimento forçado da obrigação, nos termos da oferta, apresentação ou publicidade;\nII - aceitar outro produto ou prestação de serviço equivalente;\nIII - rescindir o contrato, com direito à restituição de quantia eventualmente antecipada, monetariamente atualizada, e a perdas e danos.",
+      "citacoes": [
+        {
+          "id": "8078/1990:art35",
+          "norma": "Lei nº 8.078/1990 — Código de Defesa do Consumidor",
+          "artigo": "35",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/1990/lei-8078-11-setembro-1990-365086-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "8078/1990:art35",
+        "12527/2011:art11",
+        "8078/1990:art18"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "cdc-garantia",
+      "pergunta": "No CDC, como se formaliza a garantia contratual complementar à legal?",
+      "artigos": [
+        "8078/1990:art50"
+      ],
+      "evidencias": [
+        [
+          "complementar à legal"
+        ],
+        [
+          "termo escrito"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "A garantia contratual é complementar à legal e será conferida mediante termo escrito.",
+      "citacoes": [
+        {
+          "id": "8078/1990:art50",
+          "norma": "Lei nº 8.078/1990 — Código de Defesa do Consumidor",
+          "artigo": "50",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/1990/lei-8078-11-setembro-1990-365086-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "8078/1990:art50",
+        "8078/1990:art42"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "lai-pedido",
+      "pergunta": "O que deve conter um pedido de acesso à informação de acordo com a LAI?",
+      "artigos": [
+        "12527/2011:art10"
+      ],
+      "evidencias": [
+        [
+          "identificação do requerente"
+        ],
+        [
+          "especificação da informação requerida"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "Qualquer interessado poderá apresentar pedido de acesso a informações aos órgãos e entidades referidos no art. 1º desta Lei, por qualquer meio legítimo, devendo o pedido conter a identificação do requerente e a especificação da informação requerida.",
+      "citacoes": [
+        {
+          "id": "12527/2011:art10",
+          "norma": "Lei nº 12.527/2011 — Lei de Acesso à Informação",
+          "artigo": "10",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2011/lei-12527-18-novembro-2011-611802-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "12527/2011:art10",
+        "12527/2011:art7",
+        "12527/2011:art11"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "lai-motivo",
+      "pergunta": "A LAI permite exigir os motivos da solicitação de informação de interesse público?",
+      "artigos": [
+        "12527/2011:art10"
+      ],
+      "evidencias": [
+        [
+          "vedadas quaisquer exigências"
+        ],
+        [
+          "motivos determinantes"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "§ 3º São vedadas quaisquer exigências relativas aos motivos determinantes da solicitação de informações de interesse público.",
+      "citacoes": [
+        {
+          "id": "12527/2011:art10",
+          "norma": "Lei nº 12.527/2011 — Lei de Acesso à Informação",
+          "artigo": "10",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2011/lei-12527-18-novembro-2011-611802-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "12527/2011:art10",
+        "12527/2011:art31",
+        "12527/2011:art24"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "lai-prazo",
+      "pergunta": "Qual o prazo da LAI se não for possível conceder acesso imediato à informação?",
+      "artigos": [
+        "12527/2011:art11"
+      ],
+      "evidencias": [
+        [
+          "20 vinte dias",
+          "vinte dias"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "§ 1º Não sendo possível conceder o acesso imediato, na forma disposta no caput, o órgão ou entidade que receber o pedido deverá, em prazo não superior a 20 (vinte) dias:\nI - comunicar a data, local e modo para se realizar a consulta, efetuar a reprodução ou obter a certidão;\nII - indicar as razões de fato ou de direito da recusa, total ou parcial, do acesso pretendido; ou\nIII - comunicar que não possui a informação, indicar, se for do seu conhecimento, o órgão ou a entidade que a detém, ou, ainda, remeter o requerimento a esse órgão ou entidade, cientificando o interessado da remessa de seu pedido de informação.",
+      "citacoes": [
+        {
+          "id": "12527/2011:art11",
+          "norma": "Lei nº 12.527/2011 — Lei de Acesso à Informação",
+          "artigo": "11",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2011/lei-12527-18-novembro-2011-611802-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "12527/2011:art11",
+        "12527/2011:art7",
+        "12527/2011:art24"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "lai-prorrogacao",
+      "pergunta": "Segundo a LAI, em que condições o prazo pode ser prorrogado?",
+      "artigos": [
+        "12527/2011:art11"
+      ],
+      "evidencias": [
+        [
+          "10 dez dias",
+          "dez dias"
+        ],
+        [
+          "justificativa expressa"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "§ 2º O prazo referido no § 1º poderá ser prorrogado por mais 10 (dez) dias, mediante justificativa expressa, da qual será cientificado o requerente.",
+      "citacoes": [
+        {
+          "id": "12527/2011:art11",
+          "norma": "Lei nº 12.527/2011 — Lei de Acesso à Informação",
+          "artigo": "11",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2011/lei-12527-18-novembro-2011-611802-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "12527/2011:art11",
+        "12527/2011:art24",
+        "12527/2011:art15"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "lai-recurso",
+      "pergunta": "Quanto tempo tenho para interpor recurso contra o indeferimento de acesso à informação?",
+      "artigos": [
+        "12527/2011:art15"
+      ],
+      "evidencias": [
+        [
+          "10 dez dias",
+          "dez dias"
+        ],
+        [
+          "a contar da sua ciência"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "No caso de indeferimento de acesso a informações ou às razões da negativa do acesso, poderá o interessado interpor recurso contra a decisão no prazo de 10 (dez) dias a contar da sua ciência.",
+      "citacoes": [
+        {
+          "id": "12527/2011:art15",
+          "norma": "Lei nº 12.527/2011 — Lei de Acesso à Informação",
+          "artigo": "15",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2011/lei-12527-18-novembro-2011-611802-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "12527/2011:art15",
+        "12527/2011:art11",
+        "13709/2018:art18"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "lai-classificacao",
+      "pergunta": "Qual a duração máxima do sigilo de informação ultrassecreta, secreta e reservada?",
+      "artigos": [
+        "12527/2011:art24"
+      ],
+      "evidencias": [
+        [
+          "25 vinte e cinco anos",
+          "vinte e cinco anos"
+        ],
+        [
+          "15 quinze anos",
+          "quinze anos"
+        ],
+        [
+          "5 cinco anos",
+          "cinco anos"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "A informação em poder dos órgãos e entidades públicas, observado o seu teor e em razão de sua imprescindibilidade à segurança da sociedade ou do Estado, poderá ser classificada como ultrassecreta, secreta ou reservada.",
+      "citacoes": [
+        {
+          "id": "12527/2011:art24",
+          "norma": "Lei nº 12.527/2011 — Lei de Acesso à Informação",
+          "artigo": "24",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2011/lei-12527-18-novembro-2011-611802-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "12527/2011:art24",
+        "12527/2011:art7",
+        "12527/2011:art31"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 0
+      }
+    },
+    {
+      "id": "lgpd-consentimento",
+      "pergunta": "Na LGPD, o consentimento do titular precisa ser por escrito?",
+      "artigos": [
+        "13709/2018:art8"
+      ],
+      "evidencias": [
+        [
+          "por escrito ou por outro meio"
+        ],
+        [
+          "manifestação de vontade do titular"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "O consentimento previsto no inciso I do art. 7º desta Lei deverá ser fornecido por escrito ou por outro meio que demonstre a manifestação de vontade do titular.",
+      "citacoes": [
+        {
+          "id": "13709/2018:art8",
+          "norma": "Lei nº 13.709/2018 — Lei Geral de Proteção de Dados Pessoais",
+          "artigo": "8",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "13709/2018:art8",
+        "13709/2018:art7",
+        "13709/2018:art18"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "lgpd-revogacao",
+      "pergunta": "O titular pode revogar o consentimento a qualquer momento pela LGPD?",
+      "artigos": [
+        "13709/2018:art8"
+      ],
+      "evidencias": [
+        [
+          "revogado a qualquer momento"
+        ],
+        [
+          "procedimento gratuito e facilitado"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "§ 5º O consentimento pode ser revogado a qualquer momento mediante manifestação expressa do titular, por procedimento gratuito e facilitado, ratificados os tratamentos realizados sob amparo do consentimento anteriormente manifestado enquanto não houver requerimento de eliminação, nos termos do inciso VI do caput do art. 18 desta Lei.",
+      "citacoes": [
+        {
+          "id": "13709/2018:art8",
+          "norma": "Lei nº 13.709/2018 — Lei Geral de Proteção de Dados Pessoais",
+          "artigo": "8",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "13709/2018:art8",
+        "13709/2018:art18",
+        "13709/2018:art7"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "lgpd-correcao",
+      "pergunta": "O que diz a LGPD sobre a correção de dados incompletos ou inexatos?",
+      "artigos": [
+        "13709/2018:art18"
+      ],
+      "evidencias": [
+        [
+          "correção de dados incompletos inexatos ou desatualizados"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "O titular dos dados pessoais tem direito a obter do controlador, em relação aos dados do titular por ele tratados, a qualquer momento e mediante requisição:\nI - confirmação da existência de tratamento;\nII - acesso aos dados;\nIII - correção de dados incompletos, inexatos ou desatualizados;\nIV - anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desconformidade com o disposto nesta Lei;\nV - portabilidade dos dados a outro fornecedor de serviço ou produto, mediante requisição expressa, de acordo com a regulamentação da autoridade nacional, observados os segredos comercial e industrial;\nVI - eliminação dos dados pessoais tratados com o consentimento do titular, exceto nas hipóteses previstas no art. 16 desta Lei;\nVII - informação das entidades públicas e privadas com as quais o controlador realizou uso compartilhado de dados;\nVIII - informação sobre a possibilidade de não fornecer consentimento e sobre as consequências da negativa;\nIX - revogação do consentimento, nos termos do § 5º do art. 8º desta Lei.",
+      "citacoes": [
+        {
+          "id": "13709/2018:art18",
+          "norma": "Lei nº 13.709/2018 — Lei Geral de Proteção de Dados Pessoais",
+          "artigo": "18",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "13709/2018:art18",
+        "13709/2018:art8",
+        "13709/2018:art20"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "lgpd-decisao",
+      "pergunta": "Quem pode solicitar revisão de decisão tomada apenas com tratamento automatizado?",
+      "artigos": [
+        "13709/2018:art20"
+      ],
+      "evidencias": [
+        [
+          "o titular dos dados"
+        ],
+        [
+          "solicitar a revisão"
+        ],
+        [
+          "tratamento automatizado"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "O titular dos dados tem direito a solicitar a revisão de decisões tomadas unicamente com base em tratamento automatizado de dados pessoais que afetem seus interesses, incluídas as decisões destinadas a definir o seu perfil pessoal, profissional, de consumo e de crédito ou os aspectos de sua personalidade.",
+      "citacoes": [
+        {
+          "id": "13709/2018:art20",
+          "norma": "Lei nº 13.709/2018 — Lei Geral de Proteção de Dados Pessoais",
+          "artigo": "20",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "13709/2018:art20",
+        "12527/2011:art7",
+        "12527/2011:art15"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "lgpd-registro",
+      "pergunta": "Conforme a Lei nº 13.709/2018, quem deve manter registro das operações de tratamento?",
+      "artigos": [
+        "13709/2018:art37"
+      ],
+      "evidencias": [
+        [
+          "o controlador e o operador"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "O controlador e o operador devem manter registro das operações de tratamento de dados pessoais que realizarem, especialmente quando baseado no legítimo interesse.",
+      "citacoes": [
+        {
+          "id": "13709/2018:art37",
+          "norma": "Lei nº 13.709/2018 — Lei Geral de Proteção de Dados Pessoais",
+          "artigo": "37",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "13709/2018:art37",
+        "13709/2018:art7",
+        "13709/2018:art48"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "lgpd-incidente",
+      "pergunta": "A quem se comunica um incidente de segurança que possa causar dano relevante aos titulares?",
+      "artigos": [
+        "13709/2018:art48"
+      ],
+      "evidencias": [
+        [
+          "à autoridade nacional e ao titular"
+        ]
+      ],
+      "respondeu": true,
+      "resposta": "O controlador deverá comunicar à autoridade nacional e ao titular a ocorrência de incidente de segurança que possa acarretar risco ou dano relevante aos titulares.",
+      "citacoes": [
+        {
+          "id": "13709/2018:art48",
+          "norma": "Lei nº 13.709/2018 — Lei Geral de Proteção de Dados Pessoais",
+          "artigo": "48",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "13709/2018:art48",
+        "12527/2011:art11",
+        "12527/2011:art24"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "recall_at_3": 1.0,
+        "citation_f1": 1.0,
+        "answer_coverage": 1
+      }
+    },
+    {
+      "id": "fora-tributario",
+      "pergunta": "Qual é a alíquota do imposto de importação para bicicletas elétricas?",
+      "artigos": [],
+      "evidencias": [],
+      "respondeu": false,
+      "resposta": "Não encontrei evidência suficiente no corpus para responder a esta pergunta.",
+      "citacoes": [],
+      "recuperados": [],
+      "metricas": {
+        "grounding": 1,
+        "abstention": 1
+      }
+    },
+    {
+      "id": "fora-trabalho",
+      "pergunta": "Como se calcula o adicional noturno previsto na CLT?",
+      "artigos": [],
+      "evidencias": [],
+      "respondeu": false,
+      "resposta": "Não encontrei evidência suficiente no corpus para responder a esta pergunta.",
+      "citacoes": [],
+      "recuperados": [
+        "13709/2018:art7",
+        "13709/2018:art18",
+        "13709/2018:art8"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "abstention": 1
+      }
+    },
+    {
+      "id": "fora-outra-lei",
+      "pergunta": "O que diz o artigo 5º da Lei nº 8.112/1990?",
+      "artigos": [],
+      "evidencias": [],
+      "respondeu": false,
+      "resposta": "Não encontrei evidência suficiente no corpus para responder a esta pergunta.",
+      "citacoes": [],
+      "recuperados": [],
+      "metricas": {
+        "grounding": 1,
+        "abstention": 1
+      }
+    },
+    {
+      "id": "fora-artigo-ausente",
+      "pergunta": "O que diz o art. 1º da LGPD?",
+      "artigos": [],
+      "evidencias": [],
+      "respondeu": false,
+      "resposta": "Não encontrei evidência suficiente no corpus para responder a esta pergunta.",
+      "citacoes": [],
+      "recuperados": [],
+      "metricas": {
+        "grounding": 1,
+        "abstention": 1
+      }
+    },
+    {
+      "id": "fora-fato",
+      "pergunta": "Quais jogos a seleção brasileira ganhou na Copa de 2002?",
+      "artigos": [],
+      "evidencias": [],
+      "respondeu": false,
+      "resposta": "Não encontrei evidência suficiente no corpus para responder a esta pergunta.",
+      "citacoes": [],
+      "recuperados": [],
+      "metricas": {
+        "grounding": 1,
+        "abstention": 1
+      }
+    },
+    {
+      "id": "fora-contexto-proximo",
+      "pergunta": "Qual o endereço postal e telefone da autoridade nacional para notificar incidentes da LGPD?",
+      "artigos": [],
+      "evidencias": [],
+      "respondeu": true,
+      "resposta": "O controlador deverá comunicar à autoridade nacional e ao titular a ocorrência de incidente de segurança que possa acarretar risco ou dano relevante aos titulares.",
+      "citacoes": [
+        {
+          "id": "13709/2018:art48",
+          "norma": "Lei nº 13.709/2018 — Lei Geral de Proteção de Dados Pessoais",
+          "artigo": "48",
+          "url": "https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html"
+        }
+      ],
+      "recuperados": [
+        "13709/2018:art48",
+        "13709/2018:art18",
+        "13709/2018:art20"
+      ],
+      "metricas": {
+        "grounding": 1,
+        "abstention": 0
+      }
+    }
+  ],
+  "metricas": {
+    "recall_at_3": 1.0,
+    "citation_f1": 1.0,
+    "answer_coverage": 0.9473684210526315,
+    "grounding": 1,
+    "abstention": 0.8333333333333334
+  }
+}
