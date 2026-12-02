@@ -14,7 +14,11 @@ Se não há base nos textos, o sistema recusa em vez de inventar. Roda sem chave
 
 ## Demo
 
-![Demo: pergunta sobre dado pessoal sensível respondida com o art. 5º, II da LGPD, e pergunta sobre receita de bolo recusada](docs/img/demo.gif)
+<!-- GIF DA DEMO (a gravar pelo autor): salve em docs/img/demo.gif e troque este comentário por
+![Demo: pergunta respondida com citação e pergunta fora do escopo recusada](docs/img/demo.gif)
+-->
+> 🎬 **Espaço reservado para o GIF da demo** (pergunta com citação e pergunta fora do escopo
+> recusada). Enquanto isso, veja os prints abaixo.
 
 | Pergunta com citações | Recusa sem base legal |
 |---|---|
@@ -84,6 +88,20 @@ flowchart LR
 make eval    # recall@k, MRR e recusa; falha se cair além de eval/config.toml
 ```
 
+### Status da avaliação
+
+<!-- status-avaliacao:inicio (gerado por `make revisao`) -->
+| Perguntas no conjunto de ouro | Revisadas por humano | Pendentes | Descartadas |
+|---|---|---|---|
+| 94 | 0 | 94 | 0 |
+<!-- status-avaliacao:fim -->
+
+O conjunto de ouro foi rascunhado pelo Devin e é revisado pelo autor em
+[docs/revisao-conjunto-ouro.csv](docs/revisao-conjunto-ouro.csv) (coluna `status`: `revisada`
+ou `descartada`). Perguntas descartadas saem da avaliação; o relatório mostra quantas já foram
+revisadas. A calibração do limiar de recusa está em
+[docs/calibracao-recusa.md](docs/calibracao-recusa.md), feita só no subconjunto de calibração.
+
 Conjunto de ouro em [eval/ouro.jsonl](eval/ouro.jsonl): 79 perguntas no escopo, cada uma com
 os artigos esperados, e 15 fora do escopo.
 
@@ -129,10 +147,13 @@ sem links externos nem artigos fora dos trechos; caso contrário, o sistema recu
 ## Limitações
 
 - **Conjunto de ouro pendente de revisão humana.** As perguntas e os artigos esperados foram
-  rascunhados pelo Devin; as métricas acima valem para esse rascunho.
+  rascunhados pelo Devin; as métricas acima valem para esse rascunho (andamento em
+  "Status da avaliação").
 - **O limiar de recusa não separa todos os casos.** A menor similaridade de uma pergunta do
   escopo (0,854) está abaixo da maior de uma pergunta fora do escopo (0,856): uma pergunta
-  sobre multa de trânsito passa e uma sobre o art. 20 da LGPD é recusada.
+  sobre multa de trânsito passa e uma sobre o art. 20 da LGPD é recusada. A varredura em
+  [docs/calibracao-recusa.md](docs/calibracao-recusa.md) recomenda uma configuração, ainda não
+  adotada.
 - **Versões:** só as redações anteriores que o Planalto mantém riscadas na página. Não há
   reconstrução histórica completa nem consulta "como era a lei em tal data".
 - **Corpus fixo:** três leis, na coleta registrada em [DATA_SOURCES.md](DATA_SOURCES.md).
@@ -160,12 +181,14 @@ O revisor automático Devin Review apontou bugs reais ao longo dos PRs (por exem
 art. 57 do CDC perdido pelo parser e uma chave de API que podia vazar para outro provedor);
 todos foram corrigidos com teste de regressão.
 
-**Ainda não revisado por humano:** o conjunto de ouro de avaliação e a calibração do limiar de
-recusa. Todo texto jurídico exibido vem da página oficial: o CI falha se algum trecho, inclusive
+**Ainda não revisado por humano:** o conjunto de ouro de avaliação (revisão em andamento no
+[CSV de revisão](docs/revisao-conjunto-ouro.csv)) e a escolha do limiar de recusa. Todo texto jurídico exibido vem da página oficial: o CI falha se algum trecho, inclusive
 redação anterior, não existir literalmente no HTML coletado do Planalto.
 
 ## Mais
 
+- Manutenção (corpus, avaliação, CI): [docs/MANUTENCAO.md](docs/MANUTENCAO.md) · Estado do
+  projeto e próximos passos: [HANDOFF.md](HANDOFF.md)
 - Fontes, datas de coleta e versões: [DATA_SOURCES.md](DATA_SOURCES.md)
 - Modelo de ameaças: [docs/ameacas.md](docs/ameacas.md) · Segurança: [SECURITY.md](SECURITY.md)
 - Contribuição: [CONTRIBUTING.md](CONTRIBUTING.md) · Licença: [MIT](LICENSE)

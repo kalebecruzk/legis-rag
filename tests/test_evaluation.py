@@ -249,12 +249,32 @@ def test_cli_eval(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     gold = tmp_path / "o.jsonl"
     gold.write_text("\n".join(i.model_dump_json() for i in ITENS), encoding="utf-8")
     base = tmp_path / "b.json"
-    args = ["eval", "--ouro", str(gold), "--saida", str(tmp_path / "r"), "--baseline", str(base)]
+    revisao = tmp_path / "rev.csv"
+    revisao.write_text("id,status\na,revisada\ng,descartada\n", encoding="utf-8")
+    particao = tmp_path / "p.json"
+    particao.write_text('{"calibracao": ["a", "f"], "relatorio": ["b", "c"]}', encoding="utf-8")
+    args = [
+        "eval",
+        "--ouro",
+        str(gold),
+        "--saida",
+        str(tmp_path / "r"),
+        "--baseline",
+        str(base),
+        "--revisao",
+        str(revisao),
+        "--particao",
+        str(particao),
+    ]
     runner = CliRunner()
     r = runner.invoke(cli.app, [*args, "--atualizar-baseline"])
     assert r.exit_code == 0, r.output
     assert "Referência atualizada" in r.output and base.exists()
     assert (tmp_path / "r" / "ultimo.md").exists() and (tmp_path / "r" / "ultimo.json").exists()
+    md = (tmp_path / "r" / "ultimo.md").read_text(encoding="utf-8")
+    assert "2 de 4 perguntas avaliadas foram revisadas por humano" in md
+    assert "1 descartadas" in md and "| Métrica | calibracao | relatorio |" in md
+    assert "qg" not in md
     assert runner.invoke(cli.app, args).exit_code == 0
     data = json.loads(base.read_text(encoding="utf-8"))
     data["metricas"]["mrr"] = 1.0
