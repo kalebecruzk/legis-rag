@@ -31,7 +31,7 @@ eval: ## Avaliação (recall@k, MRR, recusa); falha se cair além de eval/config
 	$(UV) run legisrag eval
 
 serve: ## Interface em http://127.0.0.1:8000 e API em /docs (cria o índice se faltar)
-	@test -f data/index/meta.json || $(MAKE) index
+	$(UV) run legisrag index --se-faltar
 	$(UV) run legisrag serve
 
 docker-build: ## Imagem Docker com o índice pronto

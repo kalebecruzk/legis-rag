@@ -105,12 +105,24 @@ def index(
     model: Annotated[
         str | None, typer.Option(help="Modelo de embeddings (padrão: LEGISRAG_EMBEDDING_MODEL).")
     ] = None,
+    se_faltar: Annotated[
+        bool,
+        typer.Option(
+            "--se-faltar",
+            help="Só cria o índice se ele não existir (e roda a ingestão se preciso).",
+        ),
+    ] = False,
 ) -> None:
     """Cria o índice híbrido (LanceDB + BM25) a partir de data/processed/chunks.jsonl."""
+    if se_faltar and (config.index_dir() / "meta.json").exists():
+        typer.echo(f"Índice já existe em {config.index_dir()}.")
+        return
     chunks_path = config.processed_dir() / "chunks.jsonl"
     if not chunks_path.exists():
-        typer.echo("Trechos não encontrados: rode `make ingest` antes.", err=True)
-        raise typer.Exit(code=1)
+        if not se_faltar:
+            typer.echo("Trechos não encontrados: rode `make ingest` antes.", err=True)
+            raise typer.Exit(code=1)
+        ingest()
     meta = build_index(load_chunks(chunks_path), make_embedder(model), config.index_dir())
     typer.echo(f"Índice criado: {meta.trechos} trechos, embeddings {meta.embedding_model}.")
 

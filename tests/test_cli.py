@@ -110,6 +110,20 @@ def test_index_requires_chunks(data_dir: Path) -> None:
     assert "make ingest" in result.output
 
 
+def test_index_se_faltar_uses_configured_dir(
+    data_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    custom = tmp_path / "outro-indice"
+    monkeypatch.setenv("LEGISRAG_INDEX_DIR", str(custom))
+    (data_dir / "index").mkdir(parents=True, exist_ok=True)
+    (data_dir / "index" / "meta.json").write_text("{}", encoding="utf-8")
+    first = runner.invoke(cli.app, ["index", "--model", "hash", "--se-faltar"])
+    assert first.exit_code == 0, first.output
+    assert "Índice criado" in first.output and (custom / "meta.json").exists()
+    again = runner.invoke(cli.app, ["index", "--model", "hash", "--se-faltar"])
+    assert again.exit_code == 0 and "já existe" in again.output
+
+
 def test_index_and_ask(data_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LEGISRAG_MIN_SIMILARITY", "0.2")
     assert runner.invoke(cli.app, ["ingest"]).exit_code == 0

@@ -12,8 +12,9 @@ de embeddings e o índice, o que leva alguns segundos.
   `/docs`. Um processo, uma porta e uma única instância do serviço para UI e API.
 - **Formatação separada da interface** (`format_resposta`, `format_historico`), com testes
   unitários. Todo texto da lei e do usuário é escapado antes de virar Markdown.
-- **`make serve` cria o índice se ele faltar**, para que `make setup && make serve` funcione
-  num clone novo.
+- **`make serve` cria o índice se ele faltar** (`legisrag index --se-faltar`, que respeita
+  `LEGISRAG_INDEX_DIR`), para que `make setup && make serve` funcione num clone novo. O CI
+  testa essa primeira execução com embeddings por hashing, para não baixar o modelo.
 - **Docker com o índice criado no build**: em execução, nada é baixado da internet e o Planalto
   não é acessado. Usuário sem privilégios, porta 8000, a mesma de `make serve`. O CI constrói a
   imagem e faz um smoke test, mas não publica imagem em registro nenhum.
